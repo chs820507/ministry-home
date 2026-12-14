@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>최해성 목사 사역 홈</title>
+<meta name="claude:search" content="인도네시아 반둥반석교회 최해성 목사의 모바일 사역 홈 디자인 시안입니다. 이번 달 기도편지와 기도제목, 함께 기도합니다 버튼, 지난 편지 목록, 소식 받기 신청과 안부 남기기 폼이 한 페이지에 있습니다. 위쪽 시안 막대에서 아이보리·딥그린과 화이트·딥네이비 두 가지 색 조합을 바꿔 볼 수 있습니다.">
+<meta name="description" content="인도네시아 반둥반석교회 최해성 목사의 기도편지와 사역 소식">
+<meta property="og:title" content="최해성 목사 사역 홈 · 반둥반석교회">
+<meta property="og:description" content="이번 달 기도편지와 기도제목을 함께 나눕니다.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-palette="a">
+
+<div class="pv" id="pv">
+  <span>시안 확인용 · 색 조합</span>
+  <button type="button" data-p="a" aria-pressed="true">1안 아이보리·딥그린</button>
+  <button type="button" data-p="b" aria-pressed="false">2안 화이트·딥네이비</button>
+</div>
+
+<header class="hero">
+  <svg class="hills" viewBox="0 0 480 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 80 L70 46 L130 70 L210 30 L290 66 L360 40 L480 74 L480 120 L0 120Z" opacity=".18"/>
+    <path d="M0 100 L90 72 L170 92 L260 64 L350 90 L420 76 L480 94 L480 120 L0 120Z" opacity=".28"/>
+  </svg>
+  <div class="in">
+    <p class="church">인도네시아 반둥반석교회 · 대한예수교장로회</p>
+    <div class="who">
+      <div class="avatar" aria-label="프로필 사진 자리">최</div>
+      <h1>최해성 목사</h1>
+    </div>
+    <p class="greet">인도네시아 반둥에서 한인 성도들과 함께 말씀 위에 교회를 세워가고 있습니다. 귀한 기도로 동역해 주셔서 감사합니다.</p>
+    <a class="btn light" href="#subscribe">기도편지 소식 받기</a>
+  </div>
+</header>
+
+<main>
+  <nav class="quick" aria-label="바로가기" id="quick"></nav>
+
+  <section class="card" id="letter" aria-labelledby="lt">
+    <div class="lhead">
+      <span class="badge" id="badge"></span>
+      <div class="fs" role="group" aria-label="글자 크기">
+        <button type="button" data-fs="n" aria-pressed="true">가 보통</button>
+        <button type="button" data-fs="l" aria-pressed="false">가 크게</button>
+      </div>
+    </div>
+    <h2 class="ltitle" id="lt"></h2>
+
+    <div class="photos">
+      <div class="track" id="track" tabindex="0" aria-label="사진, 옆으로 넘겨 보세요"></div>
+      <div class="pnav">
+        <button type="button" id="prev">이전</button>
+        <span id="pcount">1 / 3</span>
+        <button type="button" id="next">다음</button>
+      </div>
+      <p class="hint">사진을 옆으로 넘겨 보세요</p>
+    </div>
+
+    <div class="pray">
+      <h3>이번 달 함께 기도해 주세요</h3>
+      <ol id="topics"></ol>
+      <button type="button" class="amen" id="amen"></button>
+    </div>
+
+    <div class="answer" id="answer" hidden>
+      <h3>지난달 기도 응답</h3>
+      <p id="answerText"></p>
+    </div>
+
+    <div class="body" id="body"></div>
+
+    <button type="button" class="btn ghost" id="share">카톡으로 공유하기</button>
+  </section>
+
+  <section class="card" id="archive" aria-labelledby="at">
+    <h2 id="at">지난 기도편지</h2>
+    <p class="sub">지나온 달의 소식과 기도제목을 다시 보실 수 있습니다.</p>
+    <div id="years"></div>
+  </section>
+
+  <section class="card" id="subscribe" aria-labelledby="st">
+    <h2 id="st">기도편지 소식 받기</h2>
+    <p class="sub">한 달에 한 번, 새로운 기도편지가 올라올 때 소식을 전해드립니다. 원하실 때 언제든 중단하실 수 있습니다.</p>
+    <form id="subForm" novalidate>
+      <label for="sName">이름 <em>필수</em></label>
+      <input id="sName" name="name" autocomplete="name" required>
+
+      <span class="lab">받을 방법 <em>필수</em></span>
+      <div class="seg" role="radiogroup" aria-label="받을 방법">
+        <button type="button" role="radio" data-ch="email" aria-checked="true">이메일로 받기</button>
+        <button type="button" role="radio" data-ch="kakao" aria-checked="false">카카오톡으로 받기</button>
+      </div>
+
+      <div id="emailBox">
+        <label for="sEmail">이메일 주소 <em>필수</em></label>
+        <input id="sEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="example@naver.com">
+      </div>
+      <div id="kakaoBox" hidden>
+        <label for="sPhone">휴대폰 번호 <em>필수</em></label>
+        <input id="sPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-1234-5678">
+        <p class="note">발행일에 목사님이 직접 카카오톡으로 편지 주소를 보내드립니다.</p>
+      </div>
+
+      <label for="sRel">관계·교회명 <small>선택</small></label>
+      <input id="sRel" name="relation" placeholder="예: ○○교회 집사, 대학 동기">
+
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <label class="agree">
+        <input type="checkbox" id="sAgree">
+        <span>[필수] 기도편지 발송을 위해 성함과 연락처(이메일 또는 휴대폰 번호)를 수집·이용하는 데 동의합니다. 수집된 정보는 사역 소식 전달 외의 용도로 사용하지 않으며, 구독 해지 시 즉시 발송을 중단하고 파기합니다.</span>
+      </label>
+      <p class="err" id="subErr" role="alert"></p>
+      <button class="btn" type="submit">소식 받기 신청</button>
+    </form>
+    <p class="done" id="subDone" hidden></p>
+  </section>
+
+  <section class="card" id="message" aria-labelledby="mt">
+    <h2 id="mt">목사님께 안부·기도제목 남기기</h2>
+    <p class="sub">남겨주신 말씀은 다른 분께 공개되지 않고 최해성 목사에게만 전달됩니다. 읽은 뒤 직접 연락드리겠습니다.</p>
+    <form id="msgForm" novalidate>
+      <label for="mName">보내는 분 <em>필수</em></label>
+      <input id="mName" autocomplete="name">
+      <label for="mContact">회신받으실 연락처 또는 이메일 <em>필수</em></label>
+      <input id="mContact">
+      <label for="mText">안부나 기도제목 <em>필수</em></label>
+      <textarea id="mText" rows="5"></textarea>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="err" id="msgErr" role="alert"></p>
+      <button class="btn" type="submit">목사님께 보내기</button>
+    </form>
+    <p class="done" id="msgDone" hidden>귀한 안부와 기도제목을 잘 받았습니다. 확인하는 대로 직접 연락드리겠습니다.</p>
+  </section>
+</main>
+
+<footer>
+  <p><strong>후원·영수증</strong> 후원금 납입과 기부금 영수증 발급은 미션펀드를 통해 안전하게 처리됩니다.</p>
+  <p><strong>개인정보 처리</strong> 수집된 개인정보는 한국 개인정보보호법 및 인도네시아 개인정보보호법(UU PDP)을 준수하여 안전하게 관리하며, 제3자에게 제공하지 않습니다.</p>
+  <p class="sign">인도네시아 반둥반석교회 (대한예수교장로회) · 최해성 목사</p>
+  <p class="sample">이 시안의 편지·사진·숫자는 모두 예시입니다.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/app.js"></script>
+</body>
+</html>

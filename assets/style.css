@@ -1,0 +1,130 @@
+/* 1안 아이보리·딥그린 (기본) / 2안 화이트·딥네이비 */
+:root{color-scheme:light}
+body[data-palette=a]{--bg:#FAF7F2;--card:#FFFFFF;--line:#E8E2D8;--pri:#1F4E3D;--sec:#EBF2EE;--acc:#B5653B;--ink:#222222;--sub:#5F5B54}
+body[data-palette=b]{--bg:#F4F6F9;--card:#FFFFFF;--line:#DCE2EA;--pri:#1B365D;--sec:#EDF2F8;--acc:#B8862D;--ink:#1E242B;--sub:#5A6572}
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* 시안 전용 막대 (실제 배포 시 삭제) */
+.pv{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px 12px;background:#2b2b2b;color:#fff;font-size:14px}
+.pv span{opacity:.8;margin-right:4px}
+.pv button{border:1px solid #fff6;background:none;color:#fff;border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px;cursor:pointer}
+.pv button[aria-pressed=true]{background:#fff;color:#222;font-weight:700}
+
+/* ① 소개 */
+.hero{position:relative;background:var(--pri);color:#fff;overflow:hidden}
+.hills{position:absolute;inset:auto 0 0 0;width:100%;height:110px;fill:#fff}
+.hero .in{position:relative;max-width:480px;margin:auto;padding:28px 20px 34px}
+.church{font-size:14px;opacity:.85}
+.who{display:flex;align-items:center;gap:16px;margin:16px 0 14px}
+.avatar{flex:none;width:88px;height:88px;border-radius:50%;background:#ffffff26;border:3px solid #ffffff80;display:grid;place-items:center;font-size:34px;font-weight:700}
+.hero h1{font-size:22px;font-weight:700;line-height:1.35}
+.greet{font-size:17px;line-height:1.7;margin-bottom:22px;opacity:.95}
+
+main,footer{max-width:480px;margin:auto;padding:0 20px}
+
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--pri);color:#fff;font-size:16px;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.light{background:#fff;color:var(--pri);font-size:17px;font-weight:700}
+.btn.ghost{background:none;color:var(--pri);border:2px solid var(--pri);margin-top:24px}
+
+/* ② 바로가기 */
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:-18px 0 20px;position:relative}
+.quick a{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);text-decoration:none;min-height:96px;box-shadow:0 2px 8px #0000000d}
+.quick svg{width:28px;height:28px;fill:var(--pri)}
+.quick b{font-size:16px}
+.quick small{font-size:14px;color:var(--sub);line-height:1.4}
+.quick a:last-child{background:var(--sec)}
+
+/* 카드 공통 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 20px;margin-bottom:20px}
+.card h2{font-size:18px;font-weight:700;line-height:1.4}
+.sub{font-size:14px;line-height:1.55;color:var(--sub);margin:6px 0 18px}
+
+/* ③ 이번 달 기도편지 */
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{background:var(--acc);color:#fff;font-size:14px;font-weight:600;border-radius:999px;padding:4px 12px}
+.fs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fs button{border:0;background:var(--card);padding:0 12px;min-height:40px;font-size:14px;cursor:pointer;color:var(--sub)}
+.fs button+button{font-size:17px;border-left:1px solid var(--line)}
+.fs button[aria-pressed=true]{background:var(--pri);color:#fff;font-weight:700}
+.ltitle{font-size:21px;font-weight:700;line-height:1.4;margin:14px 0 18px}
+
+.photos{margin:0 -20px 22px}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.track figure{flex:0 0 100%;margin:0;scroll-snap-align:center;position:relative}
+.track svg{display:block;width:100%;height:auto}
+.track figcaption{position:absolute;left:12px;bottom:10px;background:#000000a6;color:#fff;font-size:14px;padding:3px 10px;border-radius:8px}
+.pnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}
+.pnav button{min-width:76px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:16px;font-weight:600;cursor:pointer}
+.pnav button:disabled{opacity:.4;cursor:default}
+.pnav span{font-size:16px;font-weight:700;min-width:48px;text-align:center}
+.hint{text-align:center;font-size:14px;color:var(--sub);margin-top:4px}
+
+.pray{background:var(--sec);border-radius:14px;padding:20px 18px}
+.pray h3,.answer h3{font-size:18px;font-weight:700;color:var(--pri);margin-bottom:12px}
+.pray ol{margin:0 0 18px;padding:0;list-style:none;counter-reset:t}
+.pray li{counter-increment:t;position:relative;padding-left:34px;font-size:16px;font-weight:500;line-height:1.65;margin-bottom:10px}
+.pray li::before{content:counter(t);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--pri);color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center}
+.amen{width:100%;min-height:56px;border:2px solid var(--pri);border-radius:12px;background:var(--card);color:var(--pri);font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.amen svg{width:22px;height:22px;fill:currentColor}
+.amen[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;cursor:default}
+
+.answer{border-left:4px solid var(--acc);padding:4px 0 4px 14px;margin:24px 0 0}
+.answer h3{color:var(--acc);margin-bottom:6px}
+.answer p{font-size:16px;line-height:1.65}
+
+.body{margin-top:26px;font-size:17px;line-height:1.78}
+.body p{margin-bottom:1em}
+.body blockquote{margin:0 0 1em;padding:14px 16px;background:var(--sec);border-radius:12px;font-weight:500}
+.body blockquote cite{display:block;font-style:normal;font-size:14px;color:var(--sub);margin-top:6px}
+.body .sign{text-align:right;font-weight:600}
+body.big .body{font-size:20px}
+body.big .pray li{font-size:18px}
+
+/* ④ 지난 편지 */
+details{border-top:1px solid var(--line)}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px;font-size:17px;font-weight:700;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";color:var(--pri);font-size:20px}
+details[open] summary::after{content:"－"}
+.past{list-style:none;margin:0 0 12px;padding:0}
+.past button{width:100%;text-align:left;border:0;background:none;padding:12px 0;border-top:1px dashed var(--line);cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.past small{font-size:14px;color:var(--sub)}
+.past b{font-size:16px;font-weight:600;line-height:1.5}
+
+/* ⑤⑥ 폼 */
+form{display:flex;flex-direction:column}
+label,.lab{font-size:16px;font-weight:600;margin:14px 0 6px}
+label em,.lab em{font-style:normal;font-size:14px;color:var(--acc);margin-left:4px}
+label small{font-size:14px;color:var(--sub);font-weight:400;margin-left:4px}
+input,textarea{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;background:var(--card)}
+textarea{resize:vertical;line-height:1.6}
+input:focus,textarea:focus{border-color:var(--pri);outline:none}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg button{min-height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;font-weight:600;cursor:pointer;color:var(--sub)}
+.seg button[aria-checked=true]{border-color:var(--pri);background:var(--sec);color:var(--pri)}
+.note{font-size:14px;color:var(--pri);background:var(--sec);border-radius:10px;padding:10px 12px;margin-top:8px;line-height:1.5}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:400;line-height:1.6;color:var(--sub);background:var(--bg);border-radius:12px;padding:14px;margin:20px 0 0;cursor:pointer}
+.agree input{flex:none;width:24px;height:24px;min-height:0;margin:0;accent-color:var(--pri)}
+.err{color:#B42318;font-size:15px;font-weight:600;min-height:0;margin:10px 0 0}
+.err:empty{display:none}
+form .btn{margin-top:18px}
+.done{background:var(--sec);color:var(--pri);border-radius:12px;padding:18px;font-size:17px;font-weight:600;line-height:1.6}
+
+/* ⑦ 푸터 */
+footer{padding-top:8px;padding-bottom:48px;font-size:14px;line-height:1.6;color:var(--sub)}
+footer p{margin-bottom:10px}
+footer strong{color:var(--ink);margin-right:6px}
+footer .sign{margin-top:18px;color:var(--ink);font-weight:600}
+footer .sample{font-size:13px;opacity:.8}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);width:calc(100% - 40px);max-width:440px;background:#222;color:#fff;font-size:16px;line-height:1.5;padding:14px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:30;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
