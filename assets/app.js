@@ -9,7 +9,7 @@ const SAMPLE = {
     greeting: '인도네시아 반둥에서 한인 성도들과 함께 말씀 위에 교회를 세워가고 있습니다. 귀한 기도로 동역해 주셔서 감사합니다.',
     photo: '', youtube: '', instagram: '', blog: '', missionfund: 'https://go.missionfund.org/haixing',
     kakao: '#', donateText: '보내주신 후원금은 인도네시아 선교 현장과 협력 선교사님들을 섬기는 데 소중히 사용되며, 매달 기도편지로 소식을 나누겠습니다.',
-    bank: '예시은행', account: '000-0000-0000-00', holder: '최해성', palette: '1안', home: ''
+    bank: '예시은행', account: '000-0000-0000-00', holder: '최해성', idBank: 'BCA', idAccount: '000-000-0000', idHolder: 'CHOI', palette: '1안', home: ''
   },
   letters: [
     {id: '2026-09', title: '은혜의 발자취 — 반둥반석교회 2026년 상반기 사역 소식', amen: 18, photos: [],
@@ -79,10 +79,13 @@ const applySettings = s => {
   if (isUrl(s.kakao) || (PREVIEW && s.kakao)) { $('#kakaoBtn').href = s.kakao; $('#kakaoBox').hidden = false; }
   if (s.donateText) $('#donateText').textContent = s.donateText;
   if (isUrl(s.missionfund)) $('#mfLink').href = s.missionfund;
-  if (s.account) {
-    $('#acctText').textContent = [s.bank, s.account, s.holder ? `(예금주 ${s.holder})` : ''].filter(Boolean).join(' ');
-    $('#acct').hidden = false;
-  }
+  [['#acctKr', s.bank, s.account, s.holder], ['#acctId', s.idBank, s.idAccount, s.idHolder]].forEach(([sel, bank, acc, holder]) => {
+    if (!acc) return;
+    const box = $(sel);
+    box.querySelector('[data-t]').textContent = [bank, acc, holder ? `(예금주 ${holder})` : ''].filter(Boolean).join(' ');
+    box.querySelector('[data-copy]').addEventListener('click', () => copy(String(acc).replace(/\s/g, ''), '계좌번호가 복사되었습니다.'));
+    box.hidden = false;
+  });
 };
 
 $('#quick').addEventListener('click', e => {
@@ -216,7 +219,6 @@ $('#share').addEventListener('click', async () => {
   }
   copy(url, '사역 홈 주소가 복사되었습니다. 카카오톡 대화창에 붙여넣어 보내실 수 있습니다.');
 });
-$('#acctCopy').addEventListener('click', () => copy(String(S.account || '').replace(/\s/g, ''), '계좌번호가 복사되었습니다.'));
 
 /* ── 구독 ── */
 const busy = (form, on) => { const b = form.querySelector('[type=submit]'); b.disabled = on; b.style.opacity = on ? .6 : 1; };

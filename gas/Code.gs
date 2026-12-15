@@ -28,9 +28,12 @@ const SETTINGS = [
   ['미션펀드', 'https://go.missionfund.org/haixing', '후원 페이지 주소'],
   ['카카오톡 채널', '', '채널 친구 추가 링크'],
   ['후원 안내 문구', '보내주신 후원금은 인도네시아 선교 현장과 협력 선교사님들을 섬기는 데 소중히 사용되며, 매달 기도편지로 소식을 나누겠습니다.', ''],
-  ['은행', '', '계좌 후원 안내 (비우면 계좌 칸이 숨겨짐)'],
+  ['은행', '', '한국 원화(KRW) 계좌 · 계좌번호를 비우면 숨겨짐'],
   ['계좌번호', '', ''],
   ['예금주', '', ''],
+  ['인니 은행', '', '인도네시아 루피아(IDR) 계좌 · 계좌번호를 비우면 숨겨짐'],
+  ['인니 계좌번호', '', ''],
+  ['인니 예금주', '', ''],
   ['색 조합', '1안', '1안(아이보리·딥그린) 또는 2안(화이트·딥네이비)'],
   ['웹홈 주소', 'https://chs820507.github.io/ministry-home/', 'QR과 메일에 들어가는 주소'],
   ['알림 메일', '', '새 안부가 오면 알림 받을 메일 (화면에 공개 안 됨)'],
@@ -42,7 +45,8 @@ const PUBLIC = {
   '교회명': 'church', '교단': 'denom', '이름': 'name', '인사말': 'greeting', '프로필 사진 ID': 'photo',
   '유튜브': 'youtube', '인스타그램': 'instagram', '블로그': 'blog', '미션펀드': 'missionfund',
   '카카오톡 채널': 'kakao', '후원 안내 문구': 'donateText', '은행': 'bank', '계좌번호': 'account',
-  '예금주': 'holder', '색 조합': 'palette', '웹홈 주소': 'home'
+  '예금주': 'holder', '인니 은행': 'idBank', '인니 계좌번호': 'idAccount', '인니 예금주': 'idHolder',
+  '색 조합': 'palette', '웹홈 주소': 'home'
 };
 const RESERVE = 3;            // 안부 알림용으로 남겨 두는 하루 메일 수
 const ID_RE = /^\d{4}-\d{2}(-\d+)?$/;
@@ -509,8 +513,9 @@ function menuImport() {
   const rowsOut = [];
   disp.forEach((r, n) => {
     const cell = raw[n][I('발행월')];
+    // 시트가 '2026-09'를 9월 1일 날짜로 바꿔 두므로: 1일이면 달만, 그 밖의 날은 '-일'을 붙인다 (2020-01-02 → 2020-01-2)
     let id = cell instanceof Date
-      ? Utilities.formatDate(cell, tz(), 'yyyy-MM') + '-' + cell.getDate()     // 2020-01-02 → 2020-01-2
+      ? Utilities.formatDate(cell, tz(), 'yyyy-MM') + (cell.getDate() === 1 ? '' : '-' + cell.getDate())
       : String(r[I('발행월')]).trim();
     const m = id.match(/^(\d{4}-\d{2})-0?(\d+)$/);
     if (m) id = m[1] + '-' + Number(m[2]);
