@@ -288,7 +288,7 @@ const setMode = m => {
 };
 const renderPhotos = () => {
   $('#gCats').innerHTML = G.cats.length > 1 ? G.cats.map((c, i) =>
-    `<button type="button" role="tab" data-i="${i}" aria-selected="${i === gCat}">${esc(catLabel(c.name))}</button>`).join('') : '';
+    `<button type="button" role="tab" data-i="${i}" aria-selected="${i === gCat}">${esc(catLabel(c.name))}<span>(${c.albums.reduce((n, a) => n + a.photos.length, 0)})</span></button>`).join('') : '';
   const c = G.cats[gCat];
   gList = [];
   if (c) c.albums.forEach(a => a.photos.forEach(id => gList.push({id, alb: a.name})));

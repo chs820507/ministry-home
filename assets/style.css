@@ -147,9 +147,9 @@ a.dn{border-color:var(--pri);background:var(--sec)}
 /* 사역 사진·영상 */
 #gMode{margin-bottom:16px}
 #gMode button[aria-selected=true]{border-color:var(--pri);background:var(--sec);color:var(--pri)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-size:15px;font-weight:600;color:var(--sub);cursor:pointer}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.chips button{min-height:52px;padding:6px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:600;line-height:1.3;color:var(--sub);cursor:pointer;text-align:center}
+.chips button span{font-weight:500;opacity:.8;margin-left:4px}
 .chips button[aria-selected=true]{background:var(--pri);border-color:var(--pri);color:#fff}
 .alb{font-size:15px;font-weight:700;color:var(--sub);margin:16px 0 8px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
