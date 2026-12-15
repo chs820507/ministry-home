@@ -12,17 +12,17 @@ button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 /* ① 소개 */
-.hero{position:relative;background-color:var(--pri);background-image:linear-gradient(rgba(var(--ov),.88),rgba(var(--ov),.72)),url(banner.jpg);background-size:cover;background-position:center;color:#fff;overflow:hidden}
+.hero{position:relative;background-color:var(--pri);background-image:linear-gradient(rgba(var(--ov),.78),rgba(var(--ov),.5)),url(banner.jpg);background-size:cover;background-position:center;color:#fff;overflow:hidden}
 body[data-palette=a]{--ov:31,78,61}
 body[data-palette=b]{--ov:27,54,93}
-.hero h1,.hero .greet,.hero .church{text-shadow:0 1px 3px #0006}
+.hero h1,.hero .greet,.hero .church{text-shadow:0 1px 4px #0008}
 .hills{position:absolute;inset:auto 0 0 0;width:100%;height:110px;fill:#fff}
 .hero .in{position:relative;max-width:480px;margin:auto;padding:28px 20px 34px}
 .church{font-size:14px;opacity:.85}
 .who{display:flex;align-items:center;gap:16px;margin:16px 0 14px}
 .avatar{flex:none;width:88px;height:88px;border-radius:50%;background:#ffffff26;border:3px solid #ffffff80;display:grid;place-items:center;font-size:34px;font-weight:700;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
-.hero h1{font-size:22px;font-weight:700;line-height:1.35}
+.hero h1{word-break:keep-all;font-size:22px;font-weight:700;line-height:1.35}
 .greet{font-size:17px;line-height:1.7;margin-bottom:22px;opacity:.95}
 
 main,footer{max-width:480px;margin:auto;padding:0 20px}
