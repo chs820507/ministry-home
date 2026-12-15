@@ -276,6 +276,98 @@ if (unsub) {
   }).catch(() => { $('#ut').textContent = '잠시 연결이 원활하지 않습니다'; $('#uText').textContent = '메일의 해지 링크를 조금 뒤에 다시 눌러 주세요.'; });
 }
 
+/* ── 사역 사진·영상 ── */
+let G = {cats: [], videos: []}, gCat = 0, gShown = 12, gList = [], lbI = 0;
+const thumbS = id => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w480`;
+const thumbL = id => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1600`;
+const catLabel = n => String(n).replace(/^\d{1,2}[._)]\s*/, '');
+const setMode = m => {
+  document.querySelectorAll('#gMode button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === m ? 'true' : 'false'));
+  $('#gPhotos').hidden = m !== 'p';
+  $('#gVideos').hidden = m !== 'v';
+};
+const renderPhotos = () => {
+  $('#gCats').innerHTML = G.cats.length > 1 ? G.cats.map((c, i) =>
+    `<button type="button" role="tab" data-i="${i}" aria-selected="${i === gCat}">${esc(catLabel(c.name))}</button>`).join('') : '';
+  const c = G.cats[gCat];
+  gList = [];
+  if (c) c.albums.forEach(a => a.photos.forEach(id => gList.push({id, alb: a.name})));
+  let html = '', last = null;
+  gList.slice(0, gShown).forEach((it, i) => {
+    if (it.alb !== last) {
+      if (last !== null) html += '</div>';
+      html += (it.alb ? `<h3 class="alb">${esc(it.alb)}</h3>` : '') + '<div class="grid">';
+      last = it.alb;
+    }
+    html += `<button type="button" data-i="${i}"><img src="${esc(thumbS(it.id))}" alt="사역 사진 ${i + 1}" loading="lazy"></button>`;
+  });
+  if (last !== null) html += '</div>';
+  $('#gGrid').innerHTML = html;
+  $('#gMore').hidden = gList.length <= gShown;
+};
+const renderVideos = () => {
+  $('#gVideos').innerHTML = G.videos.map((v, i) =>
+    `<figure class="vid${v.shorts ? ' short' : ''}"><button type="button" data-v="${i}" aria-label="${esc(v.title)} 재생">` +
+    `<img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button>` +
+    `<figcaption>${v.cat ? `<small class="vcat">${esc(v.cat)}</small>` : ''}<b>${esc(v.title)}</b>${v.desc ? `<small>${esc(v.desc)}</small>` : ''}</figcaption></figure>`).join('');
+};
+const renderGallery = () => {
+  const hp = G.cats.length > 0, hv = G.videos.length > 0;
+  $('#gallery').hidden = !hp && !hv;
+  $('#gMode').hidden = !(hp && hv);
+  renderPhotos();
+  renderVideos();
+  setMode(hp ? 'p' : 'v');
+};
+$('#gMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
+$('#gCats').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  gCat = Number(b.dataset.i);
+  gShown = 12;
+  renderPhotos();
+});
+$('#gMore').addEventListener('click', () => { gShown += 12; renderPhotos(); });
+$('#gVideos').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]');
+  if (!b) return;
+  const v = G.videos[Number(b.dataset.v)];
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&playsinline=1&rel=0`;
+  f.title = v.title;
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  f.allowFullscreen = true;
+  b.replaceWith(f);
+});
+
+const lbShow = i => {
+  lbI = (i + gList.length) % gList.length;
+  $('#lbImg').src = thumbL(gList[lbI].id);
+  $('#lbImg').alt = `사역 사진 ${lbI + 1}`;
+  $('#lbCount').textContent = `${lbI + 1} / ${gList.length}`;
+};
+const lbOpen = i => { lbShow(i); $('#lb').hidden = false; document.body.style.overflow = 'hidden'; $('#lbClose').focus(); };
+const lbClose = () => { $('#lb').hidden = true; document.body.style.overflow = ''; };
+$('#gGrid').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) lbOpen(Number(b.dataset.i)); });
+$('#lbClose').addEventListener('click', lbClose);
+$('#lbPrev').addEventListener('click', () => lbShow(lbI - 1));
+$('#lbNext').addEventListener('click', () => lbShow(lbI + 1));
+$('#lb').addEventListener('click', e => { if (e.target.id === 'lb') lbClose(); });
+document.addEventListener('keydown', e => {
+  if ($('#lb').hidden) return;
+  if (e.key === 'Escape') lbClose();
+  if (e.key === 'ArrowLeft') lbShow(lbI - 1);
+  if (e.key === 'ArrowRight') lbShow(lbI + 1);
+});
+let tx = null;
+$('#lb').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive: true});
+$('#lb').addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 50) lbShow(lbI + (dx < 0 ? 1 : -1));
+  tx = null;
+});
+
 /* ── 시작 ── */
 const start = data => {
   S = data.settings || {};
@@ -295,5 +387,9 @@ if (PREVIEW) {
   fetch(API).then(r => r.json()).then(start).catch(() => {
     $('#lt').textContent = '기도편지를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.';
   });
+  fetch(API + '?action=gallery').then(r => r.json()).then(d => {
+    G = {cats: d.cats || [], videos: d.videos || []};
+    renderGallery();
+  }).catch(() => {});
 }
 }

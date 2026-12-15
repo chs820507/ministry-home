@@ -8,13 +8,15 @@
  * 이 파일은 공개 저장소에 있다. 계좌·메일·폴더 ID 같은 값은 절대 여기에 쓰지 않고 '설정' 탭에만 둔다.
  */
 
-const TAB = {set: '설정', let: '기도편지', sub: '구독자', msg: '안부함', log: '발송기록'};
+const TAB = {set: '설정', let: '기도편지', sub: '구독자', msg: '안부함', log: '발송기록', vid: '사역영상', gal: '갤러리목록'};
 const HEAD = {
   '설정': ['항목', '값', '설명'],
   '기도편지': ['편지ID', '제목', '본문', '기도제목1', '기도제목2', '기도제목3', '기도제목4', '기도제목5', '응답 소식', '사진 ID', '상태', '발행일시', '발송', '아멘', '조회수'],
   '구독자': ['신청일시', '이름', '이메일', '관계', '동의', '상태', '해지코드', '마지막 발송 편지'],
   '안부함': ['접수일시', '이름', '연락처', '내용', '처리 상태', '메모'],
-  '발송기록': ['일시', '편지ID', '보낸 수', '실패 수', '남은 인원', '메모']
+  '발송기록': ['일시', '편지ID', '보낸 수', '실패 수', '남은 인원', '메모'],
+  '사역영상': ['제목', '유튜브 주소', '분류', '설명', '표시여부'],
+  '갤러리목록': ['분류', '앨범', '파일ID', '파일명']
 };
 const SETTINGS = [
   ['교회명', '반둥한인반석교회', '화면 위·아래와 메일에 쓰는 교회 이름'],
@@ -26,7 +28,7 @@ const SETTINGS = [
   ['인스타그램', '', '주소 전체'],
   ['블로그', '', '주소 전체'],
   ['미션펀드', 'https://go.missionfund.org/haixing', '후원 페이지 주소'],
-  ['카카오톡 채널', '', '채널 친구 추가 링크'],
+  ['카카오톡 소식방', '', '카카오톡 오픈채팅(또는 채널) 링크 · 비우면 버튼 숨김'],
   ['후원 안내 문구', '보내주신 후원금은 인도네시아 선교 현장과 협력 선교사님들을 섬기는 데 소중히 사용되며, 매달 기도편지로 소식을 나누겠습니다.', ''],
   ['은행', '', '한국 원화(KRW) 계좌 · 계좌번호를 비우면 숨겨짐'],
   ['계좌번호', '', ''],
@@ -38,13 +40,14 @@ const SETTINGS = [
   ['웹홈 주소', 'https://chs820507.github.io/ministry-home/', 'QR과 메일에 들어가는 주소'],
   ['알림 메일', '', '새 안부가 오면 알림 받을 메일 (화면에 공개 안 됨)'],
   ['기도편지 폴더 ID', '', '사역홈/05_기도편지 폴더 ID (공개 안 됨)'],
-  ['아카이브 시트 ID', '', '지난 편지 원본 시트 ID (공개 안 됨)']
+  ['아카이브 시트 ID', '', '지난 편지 원본 시트 ID (공개 안 됨)'],
+  ['갤러리 폴더 ID', '', '사역 사진 공개 전용 폴더 ID (공개 안 됨). 안의 사진은 누구나 볼 수 있게 됩니다']
 ];
 /* 화면(API)에 내보내는 설정만. 알림 메일·폴더 ID는 나가지 않는다 */
 const PUBLIC = {
   '교회명': 'church', '교단': 'denom', '이름': 'name', '인사말': 'greeting', '프로필 사진 ID': 'photo',
   '유튜브': 'youtube', '인스타그램': 'instagram', '블로그': 'blog', '미션펀드': 'missionfund',
-  '카카오톡 채널': 'kakao', '후원 안내 문구': 'donateText', '은행': 'bank', '계좌번호': 'account',
+  '카카오톡 소식방': 'kakao', '후원 안내 문구': 'donateText', '은행': 'bank', '계좌번호': 'account',
   '예금주': 'holder', '인니 은행': 'idBank', '인니 계좌번호': 'idAccount', '인니 예금주': 'idHolder',
   '색 조합': 'palette', '웹홈 주소': 'home'
 };
@@ -95,18 +98,18 @@ function throttle(k, max) {
   c.put('t:' + k, String(n), 600);
   return n > max;
 }
-function clearCache() { CacheService.getScriptCache().remove('home'); }
+function clearCache() { CacheService.getScriptCache().removeAll(['home', 'gal']); }
 
 /* ───────── 시트 메뉴 ───────── */
 function onOpen() {
   PropertiesService.getScriptProperties().setProperty('SSID', SpreadsheetApp.getActive().getId());
   SpreadsheetApp.getUi().createMenu('사역홈')
     .addItem('기도편지 발행 (워드 폴더에서)', 'menuPublish')
-    .addItem('카카오톡 채널 문구 보기', 'menuKakao')
+    .addItem('카카오톡 소식방 문구 보기', 'menuKakao')
     .addItem('남은 메일 이어 보내기', 'continueSending')
     .addSeparator()
     .addItem('조회수 새로고침', 'syncViews')
-    .addItem('화면 새로고침 (시트를 직접 고친 뒤)', 'menuRefresh')
+    .addItem('화면 새로고침 (사진·영상·시트 수정 반영)', 'menuRefresh')
     .addItem('지난 편지 가져오기 (처음 한 번)', 'menuImport')
     .addItem('초기 설정 점검', 'setup')
     .addToUi();
@@ -126,6 +129,7 @@ function setup() {
   sh(TAB.let).getRange('A:A').setNumberFormat('@');
   sh(TAB.sub).getRange('H:H').setNumberFormat('@');
   sh(TAB.log).getRange('B:B').setNumberFormat('@');
+  sh(TAB.gal).hideSheet();
   const have = new Set(table(TAB.set).v.map(r => String(r[0]).trim()));
   const add = SETTINGS.filter(r => !have.has(r[0]));
   if (add.length) { const s = sh(TAB.set); s.getRange(s.getLastRow() + 1, 1, add.length, 3).setValues(add); }
@@ -134,8 +138,68 @@ function setup() {
 }
 
 function menuRefresh() {
+  const n = rebuildGallery();
   clearCache();
-  SpreadsheetApp.getUi().alert('웹홈이 시트의 최신 내용을 다시 불러옵니다. (1~2분 안에 반영)');
+  const ts = ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'rebuildGallery');
+  if (!ts.length) ScriptApp.newTrigger('rebuildGallery').timeBased().everyDays(1).atHour(4).create();
+  SpreadsheetApp.getUi().alert(`웹홈이 최신 내용을 다시 불러옵니다. 사역 사진 ${n}장을 확인했습니다.\n(사진은 이후 매일 새벽에도 자동으로 다시 읽습니다)`);
+}
+
+/* ───────── 사역 사진·영상 ───────── */
+function rebuildGallery() {
+  const id = getSettings()['갤러리 폴더 ID'];
+  const out = [];
+  if (id) {
+    const root = DriveApp.getFolderById(id);
+    try { root.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
+    const imgs = (f, cat, alb) => {
+      const list = [], it = f.getFiles();
+      while (it.hasNext()) {
+        const x = it.next();
+        if (x.getMimeType().indexOf('image/') === 0) list.push([cat, alb, x.getId(), x.getName()]);
+      }
+      return list.sort((a, b) => a[3].localeCompare(b[3]));
+    };
+    const kids = f => { const a = [], it = f.getFolders(); while (it.hasNext()) a.push(it.next()); return a; };
+    out.push(...imgs(root, '사역 사진', ''));
+    kids(root).sort((a, b) => a.getName().localeCompare(b.getName())).forEach(c => {
+      const cat = c.getName();
+      out.push(...imgs(c, cat, ''));
+      kids(c).sort((a, b) => b.getName().localeCompare(a.getName())).forEach(a => out.push(...imgs(a, cat, a.getName())));
+    });
+  }
+  const s = sh(TAB.gal);
+  s.clearContents();
+  s.getRange(1, 1, 1, 4).setValues([HEAD[TAB.gal]]);
+  if (out.length) s.getRange(2, 1, out.length, 4).setValues(out);
+  CacheService.getScriptCache().remove('gal');
+  return out.length;
+}
+function ytId(u) {
+  const m = String(u || '').match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/);
+  return m ? m[1] : '';
+}
+function galleryData() {
+  const cats = [];
+  table(TAB.gal).v.forEach(r => {
+    const cat = String(r[0]), alb = String(r[1]), id = String(r[2]);
+    if (!id) return;
+    let c = cats.find(x => x.name === cat);
+    if (!c) cats.push(c = {name: cat, albums: []});
+    let a = c.albums.find(x => x.name === alb);
+    if (!a) c.albums.push(a = {name: alb, photos: []});
+    a.photos.push(id);
+  });
+  const {v, I} = table(TAB.vid);
+  const videos = v.map(r => {
+    const url = String(r[I('유튜브 주소')] || '');
+    return {
+      title: String(r[I('제목')] || '').trim(), id: ytId(url), shorts: /\/shorts\//.test(url),
+      cat: String(r[I('분류')] || '').trim(), desc: String(r[I('설명')] || '').trim(),
+      show: !/^(숨김|아니오|n|no|false|x)$/i.test(String(r[I('표시여부')]).trim())
+    };
+  }).filter(x => x.id && x.show).map(x => ({title: x.title, id: x.id, shorts: x.shorts, cat: x.cat, desc: x.desc}));
+  return {cats, videos};
 }
 
 /* ───────── 기도편지 읽기 ───────── */
@@ -157,6 +221,7 @@ function homeData() {
   const st = getSettings();
   const settings = {};
   Object.keys(PUBLIC).forEach(k => { settings[PUBLIC[k]] = st[k] || ''; });
+  if (!settings.kakao) settings.kakao = st['카카오톡 채널'] || '';   // 예전 항목 이름도 받아 준다
   const letters = readLetters()
     .filter(l => l.status === '발행' && ID_RE.test(l.id))
     .sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))
@@ -167,6 +232,14 @@ function homeData() {
 /* ───────── 웹 앱 (화면이 부르는 API) ───────── */
 function doGet(e) {
   const c = CacheService.getScriptCache();
+  if (e && e.parameter && e.parameter.action === 'gallery') {
+    let g = c.get('gal');
+    if (!g) {
+      g = JSON.stringify(galleryData());
+      if (g.length < 95000) c.put('gal', g, 21600);
+    }
+    return out(g);
+  }
   let j = c.get('home');
   if (!j) {
     j = JSON.stringify(homeData());
@@ -487,7 +560,7 @@ function showKakao(id, res) {
     ? `<p style="margin:0 0 10px">발행을 마쳤습니다. 이메일 ${res.sent}명 발송${res.fail ? `, 실패 ${res.fail}명` : ''}${res.left ? `, 남은 ${res.left}명은 내일 오전에 이어 보냅니다` : ''}.</p>`
     : '';
   const html = `<div style="font-family:sans-serif;font-size:14px">${head}
-    <p style="margin:0 0 6px"><b>카카오톡 채널에 올릴 문구</b> (복사해서 채널 메시지로 한 번 보내 주세요)</p>
+    <p style="margin:0 0 6px"><b>카카오톡 소식방에 올릴 문구</b> (복사해서 소식방에 한 번 올려 주세요)</p>
     <textarea id="t" style="width:100%;height:190px;font-size:14px;line-height:1.5">${esc(kakaoText(id))}</textarea>
     <button onclick="var t=document.getElementById('t');t.select();document.execCommand('copy');this.textContent='복사했습니다'"
       style="margin-top:8px;padding:10px 18px;font-size:15px;background:#FEE500;border:0;border-radius:8px;cursor:pointer">문구 복사</button></div>`;

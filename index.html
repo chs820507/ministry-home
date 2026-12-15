@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>최해성 목사 사역 홈</title>
-<meta name="claude:search" content="인도네시아 반둥한인반석교회 최해성 목사의 모바일 사역 홈입니다. 이번 달 기도편지와 기도제목, 함께 기도합니다 버튼, 연도별 지난 기도편지, 카카오톡 채널·이메일 소식 받기, 안부 남기기, 후원 안내가 한 페이지에 있습니다. 따뜻한 아이보리와 딥그린 색의 편지 같은 화면입니다.">
+<meta name="claude:search" content="인도네시아 반둥한인반석교회 최해성 목사의 모바일 사역 홈입니다. 이번 달 기도편지와 기도제목, 함께 기도합니다 버튼, 연도별 지난 기도편지, 카카오톡 소식방·이메일 소식 받기, 사역 사진과 영상, 안부 남기기, 후원 안내가 한 페이지에 있습니다. 따뜻한 아이보리와 딥그린 색의 편지 같은 화면입니다.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="인도네시아 반둥한인반석교회 최해성 목사의 기도편지와 사역 소식">
 <meta property="og:title" content="최해성 목사 사역 홈 · 반둥한인반석교회">
@@ -77,12 +77,27 @@
     <div id="years"></div>
   </section>
 
+  <section class="card" id="gallery" aria-labelledby="gt" hidden>
+    <h2 id="gt">사역 현장</h2>
+    <p class="sub">반둥에서의 예배와 섬김의 모습을 나눕니다.</p>
+    <div class="seg" id="gMode" role="tablist" hidden>
+      <button type="button" role="tab" data-m="p" aria-selected="true">사진</button>
+      <button type="button" role="tab" data-m="v" aria-selected="false">영상</button>
+    </div>
+    <div id="gPhotos">
+      <div class="chips" id="gCats" role="tablist" aria-label="사진 분류"></div>
+      <div id="gGrid"></div>
+      <button type="button" class="btn ghost" id="gMore" hidden>사진 더보기</button>
+    </div>
+    <div id="gVideos" hidden></div>
+  </section>
+
   <section class="card" id="subscribe" aria-labelledby="st">
     <h2 id="st">기도편지 소식 받기</h2>
     <p class="sub">한 달에 한 번, 새로운 기도편지가 올라올 때 소식을 전해드립니다. 원하실 때 언제든 중단하실 수 있습니다.</p>
     <div id="kakaoBox" hidden>
-      <a class="btn kakao" id="kakaoBtn" href="#">카카오톡 채널 추가하기</a>
-      <p class="note">채널을 추가해 두시면 새 기도편지 소식이 카카오톡으로 옵니다.</p>
+      <a class="btn kakao" id="kakaoBtn" href="#" target="_blank" rel="noopener">카카오톡 소식방 참여하기</a>
+      <p class="note">소식방에 들어와 계시면 새 기도편지 소식을 카카오톡으로 받아 보실 수 있습니다.</p>
       <p class="or">또는 이메일로 받기</p>
     </div>
     <form id="subForm" novalidate>
@@ -149,6 +164,16 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="lb" id="lb" hidden role="dialog" aria-label="사진 크게 보기">
+  <button type="button" class="lbx" id="lbClose">닫기</button>
+  <img id="lbImg" alt="">
+  <div class="lbnav">
+    <button type="button" id="lbPrev">이전</button>
+    <span id="lbCount"></span>
+    <button type="button" id="lbNext">다음</button>
+  </div>
+</div>
 
 <div class="modal" id="unsub" hidden>
   <div class="box" role="dialog" aria-labelledby="ut">
