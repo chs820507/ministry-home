@@ -12,7 +12,10 @@ button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 /* ① 소개 */
-.hero{position:relative;background:var(--pri);color:#fff;overflow:hidden}
+.hero{position:relative;background-color:var(--pri);background-image:linear-gradient(rgba(var(--ov),.88),rgba(var(--ov),.72)),url(banner.jpg);background-size:cover;background-position:center;color:#fff;overflow:hidden}
+body[data-palette=a]{--ov:31,78,61}
+body[data-palette=b]{--ov:27,54,93}
+.hero h1,.hero .greet,.hero .church{text-shadow:0 1px 3px #0006}
 .hills{position:absolute;inset:auto 0 0 0;width:100%;height:110px;fill:#fff}
 .hero .in{position:relative;max-width:480px;margin:auto;padding:28px 20px 34px}
 .church{font-size:14px;opacity:.85}
@@ -34,7 +37,7 @@ main,footer{max-width:480px;margin:auto;padding:0 20px}
 .quick svg{width:28px;height:28px;fill:var(--pri)}
 .quick b{font-size:16px}
 .quick small{font-size:14px;color:var(--sub);line-height:1.4}
-.quick a:last-child{background:var(--sec)}
+.quick a[data-k=donate]{background:var(--sec)}
 
 /* 카드 공통 */
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 20px;margin-bottom:20px}
@@ -125,7 +128,9 @@ footer .sample{font-size:13px;opacity:.8}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* 3단계 추가 */
-.quick.odd a:last-child{grid-column:1/-1;min-height:72px}
+.quick a[hidden]{display:none}
+.quick.odd a:not([hidden]):last-of-type{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;min-height:64px}
+.quick.odd a:not([hidden]):last-of-type small{margin-left:auto}
 .badge.old{background:var(--sub)}
 #back{margin-top:10px}
 .btn.kakao{background:#FEE500;color:#191919;font-size:17px;font-weight:700}

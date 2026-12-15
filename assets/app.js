@@ -48,33 +48,43 @@ const ICON = {
   youtube: '<path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/>',
   instagram: '<path d="M12 7.3A4.7 4.7 0 1 0 16.7 12 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm4.9-8.9a1.1 1.1 0 1 0 1.1 1.1 1.1 1.1 0 0 0-1.1-1.1zM12 3.6c2.7 0 3 0 4.1.1 2.7.1 4 1.4 4.1 4.1.1 1.1.1 1.4.1 4.1s0 3-.1 4.1c-.1 2.7-1.4 4-4.1 4.1-1.1.1-1.4.1-4.1.1s-3 0-4.1-.1c-2.7-.1-4-1.4-4.1-4.1C3.7 15 3.6 14.7 3.6 12s0-3 .1-4.1C3.8 5.2 5.1 3.9 7.9 3.8 9 3.7 9.3 3.6 12 3.6zM12 2c-2.7 0-3 0-4.1.1C4.3 2.3 2.3 4.3 2.1 7.9 2 9 2 9.3 2 12s0 3 .1 4.1c.2 3.6 2.2 5.6 5.8 5.8 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c3.6-.2 5.6-2.2 5.8-5.8.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c-.2-3.6-2.2-5.6-5.8-5.8C15 2 14.7 2 12 2z"/>',
   blog: '<path d="M4 17.3V20h2.7l8-8-2.7-2.7zm15.7-7.4a.8.8 0 0 0 0-1.1l-1.6-1.6a.8.8 0 0 0-1.1 0l-1.3 1.3 2.7 2.7zM12 20h8v-2h-6z"/>',
+  kakao: '<path d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.2 4.7 6.6l-1 3.7c-.1.3.3.6.6.4l4.4-2.9c.4 0 .9.1 1.3.1 5.5 0 10-3.5 10-7.9S17.5 3 12 3z"/>',
+  gallery: '<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5z"/>',
+  message: '<path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/>',
   donate: '<path d="M12 21s-7.5-4.6-9.4-9.2C1.4 8.6 3.4 5 7 5c2 0 3.3 1 5 2.8C13.7 6 15 5 17 5c3.6 0 5.6 3.6 4.4 6.8C19.5 16.4 12 21 12 21z"/>',
   hands: '<path d="M11 3.5v7.3L7.6 14.2a2 2 0 0 0-.6 1.4V21H5v-5.4a4 4 0 0 1 1.2-2.8L9 10V4.5a1 1 0 0 1 2-1zm2 0a1 1 0 0 1 2 1V10l2.8 2.8a4 4 0 0 1 1.2 2.8V21h-2v-5.4a2 2 0 0 0-.6-1.4L13 10.8z"/>'
 };
 
 let S = {}, LETTERS = [], cur = null;
+const fixQuick = () => {
+  const n = [...document.querySelectorAll('#quick a')].filter(a => !a.hidden).length;
+  $('#quick').classList.toggle('odd', n % 2 === 1);
+};
 
 /* ── 설정 반영 ── */
 const applySettings = s => {
   document.body.dataset.palette = String(s.palette).indexOf('2') === 0 ? 'b' : 'a';
-  const church = s.church || '반둥한인반석교회', denom = s.denom || '대한예수교장로회', name = s.name || '최해성 목사';
+  const church = s.church || '반둥한인반석교회', denom = s.denom || '대한예수교장로회', name = s.name || '최해성 목사 · 한현아 사모';
   $('#church').textContent = `인도네시아 ${church} · ${denom}`;
   $('#pname').textContent = name;
   if (s.greeting) $('#greet').textContent = s.greeting;
   $('#sign').textContent = `인도네시아 ${church} (${denom}) · ${name}`;
-  if (s.photo) $('#avatar').innerHTML = `<img src="${esc(thumb(s.photo))}" alt="${esc(name)} 사진">`;
+  if (s.photo) $('#avatar').innerHTML = `<img src="${esc(thumb(s.photo))}" alt="${esc(name)} 사진" onerror="this.src='assets/emblem.png'">`;
 
   const links = [
     {k: 'youtube', t: '유튜브 설교', s: '주일·새벽 말씀 보기', href: s.youtube},
     {k: 'instagram', t: '인스타그램', s: '반둥 일상과 소식', href: s.instagram},
-    {k: 'blog', t: '블로그', s: '목회 묵상과 글', href: s.blog},
-    {k: 'donate', t: '후원 안내', s: '미션펀드 · 계좌', href: '#donate'}
-  ].filter(l => l.k === 'donate' || isUrl(l.href) || PREVIEW);
+    {k: 'kakao', t: '카카오톡 소식방', s: '새 소식 받아 보기', href: s.kakao},
+    {k: 'gallery', t: '사역 현장', s: '사진과 영상', href: '#gallery'},
+    {k: 'message', t: '안부·기도 남기기', s: '두 분께만 전해져요', href: '#message'},
+    {k: 'donate', t: '후원 안내', s: '미션펀드 · 계좌', href: '#donate'},
+    {k: 'blog', t: '블로그', s: '목회 묵상과 글', href: s.blog}
+  ].filter(l => l.href && l.href[0] === '#' || isUrl(l.href) || (PREVIEW && l.k !== 'blog'));
   $('#quick').innerHTML = links.map(l =>
-    `<a href="${esc(l.href || '#')}" data-k="${l.k}"${isUrl(l.href) ? ' target="_blank" rel="noopener"' : ''}>` +
+    `<a href="${esc(l.href || '#')}" data-k="${l.k}"${isUrl(l.href) ? ' target="_blank" rel="noopener"' : ''}${l.k === 'gallery' && !PREVIEW && !G.cats.length && !G.videos.length ? ' hidden' : ''}>` +
     `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[l.k]}</svg><b>${esc(l.t)}</b><small>${esc(l.s)}</small></a>`
   ).join('');
-  $('#quick').classList.toggle('odd', links.length % 2 === 1);
+  fixQuick();
 
   if (isUrl(s.kakao) || (PREVIEW && s.kakao)) { $('#kakaoBtn').href = s.kakao; $('#kakaoBox').hidden = false; }
   if (s.donateText) $('#donateText').textContent = s.donateText;
@@ -314,6 +324,8 @@ const renderVideos = () => {
 const renderGallery = () => {
   const hp = G.cats.length > 0, hv = G.videos.length > 0;
   $('#gallery').hidden = !hp && !hv;
+  const tile = $('#quick [data-k="gallery"]');
+  if (tile) { tile.hidden = $('#gallery').hidden; fixQuick(); }
   $('#gMode').hidden = !(hp && hv);
   renderPhotos();
   renderVideos();
