@@ -115,3 +115,4 @@
 - 2026-12-16: 루트 저장소 chs820507.github.io 생성(목사님) → index.html(meta refresh + location.replace로 /ministry-home/ 이동) 배포. 카드 하단 '사역홈 >' 404 해결
 - 2026-12-16: 요청서 #26. 피드 B형 소식 줄(KAKAO_ITEMS) 제거 → 피드 A형. KAKAO_TITLE '🎄 Merry Christmas! 최해성 목사 · 한현아 사모입니다', KAKAO_DESC(절기용 고정 본문, 비우면 요약 우선순위로 복귀). ?v=20261216d
 - 2026-12-16: 요청서 #28. 성탄 테마 스위치 config.js SEASON_THEME='christmas'(비우면 평상시). html.xmas: 히어로 눈송이(CSS 배경 애니메이션, reduced-motion 정지)·골드 배지 '🎄 Merry Christmas · 2026'·하단 골드+레드 이중 선, 바로가기 아래 성탄 인사 카드(#xgreet), 최신 배지 #9E242A, 후원 카드·소식 받기 버튼 골드 테두리. ?v=20261216e
+- 2026-12-16: 성탄 테마 전체 확장(목사님 직접 요청). html.xmas 변수 덮어쓰기(--bg #FAF5EC, --acc #9E242A 등)+금빛 점 무늬 배경, 카드 상단 금선·기도편지 카드 리본 줄, 제목 앞 ✦, 바로가기 아이콘 레드/그린 교차·후원 칸 레드/골드, 기도제목 번호 레드, 보조 버튼 레드, 푸터 위 누가복음 2:14(.xverse). ?v=20261216f

@@ -5,7 +5,7 @@ const PREVIEW = !API;
 /* 절기 테마: config.js의 SEASON_THEME = 'christmas' 일 때만. 비우면 평상시 화면 */
 if ((window.SEASON_THEME || '').trim() === 'christmas') {
   document.documentElement.classList.add('xmas');
-  document.querySelectorAll('.xbadge, #xgreet').forEach(e => { e.hidden = false; });
+  document.querySelectorAll('.xbadge, #xgreet, .xverse').forEach(e => { e.hidden = false; });
 }
 
 /* 미리보기용 예시 (API_URL이 비어 있을 때만 쓴다). 모양은 Apps Script homeData()와 같다 */
