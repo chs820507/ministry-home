@@ -1,5 +1,8 @@
 /* Apps Script 웹 앱 주소 (배포 후 받은 .../exec 주소를 따옴표 안에 넣는다).
    비어 있으면 화면은 예시 데이터로 미리보기만 한다. */
+/* 절기 테마. 'christmas' = 성탄 테마(눈송이·인사 카드·레드/골드 포인트). 성탄 이후 '' 로 비우면 평상시 화면 */
+window.SEASON_THEME = 'christmas';
+
 window.API_URL = 'https://script.google.com/macros/s/AKfycbwfAlHnAjCJKx2y6nYoV6zN94hq-HYdyALt-EBVVtlNBzcBO1W_iKohKOUWFOkHQUnI/exec';
 
 /* 카카오톡 공유 카드 (카카오 디벨로퍼스 > 앱 > JavaScript 키).

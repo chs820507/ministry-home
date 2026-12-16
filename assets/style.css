@@ -177,3 +177,21 @@ a.dn{border-color:var(--pri);background:var(--sec)}
 .lbx{position:absolute;top:10px;right:12px;min-height:44px;padding:0 16px;border:1px solid #fff8;border-radius:10px;background:none;color:#fff;font-size:16px;cursor:pointer}
 .lbnav{display:flex;align-items:center;gap:16px;margin-top:14px;color:#fff;font-size:16px;font-weight:700}
 .lbnav button{min-width:76px;min-height:44px;border:1px solid #fff8;border-radius:10px;background:none;color:#fff;font-size:16px;cursor:pointer}
+
+/* ── 성탄 테마 (html.xmas, config.js SEASON_THEME) ── */
+.snow{display:none}
+html.xmas .hero{border-bottom:3px solid #D4B07A;box-shadow:0 3px 0 #9E242A}
+html.xmas .snow{display:block;position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(circle,#fff 0 1.6px,transparent 2.2px),radial-gradient(circle,#fff 0 1.1px,transparent 1.7px),radial-gradient(circle,#fffbe9 0 2.2px,transparent 2.9px);
+  background-size:110px 130px,70px 90px,170px 210px;background-position:0 0,35px 20px,60px 40px;
+  animation:snow 26s linear infinite}
+@keyframes snow{to{background-position:30px 390px,75px 380px,100px 460px}}
+@media (prefers-reduced-motion:reduce){html.xmas .snow{animation:none}}
+.xbadge{display:inline-block;margin:0 0 12px;padding:4px 14px;border:1px solid #D4B07A;border-radius:999px;background:rgba(0,0,0,.22);color:#F1DDB0;font-size:15px;font-weight:600;letter-spacing:.2px}
+.xbadge i,.xgreet .xt i{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600}
+.xgreet{background:#FFFDF8;border:1.5px solid #D4B07A;box-shadow:inset 0 0 0 4px #FFFDF8,inset 0 0 0 5px rgba(158,36,42,.35);padding:20px;text-align:center}
+.xgreet .xt{color:#9E242A;font-size:19px;margin-bottom:8px}
+.xgreet p{word-break:keep-all;line-height:1.75;color:var(--ink)}
+html.xmas .badge:not(.old){background:#9E242A}
+html.xmas #donate{border:1.5px solid #D4B07A}
+html.xmas .hero .btn.light{box-shadow:0 0 0 2px #D4B07A}
