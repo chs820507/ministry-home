@@ -110,3 +110,4 @@
 - 2026-12-15: 요청서 #14(제미나이). 드라이브 v3 이미지 반영: assets/banner.jpg(1200×720), og.jpg(1200×630), emblem.png(264px). 원본 오른쪽 아래 AI 표시(✦)는 잘라냄. .hero 덧칠 .78→.5, 이름 keep-all, ?v=20261215b
 - 2026-12-15: 요청서 #16. og:title '최해성 목사 · 한현아 사모', og:description 수정. 명함 최종(제미나이 1안 모던 네이비, 공식 로고) 인쇄용 PDF 96×61mm(도련 3mm)·600dpi PNG를 드라이브 06_사진·디자인에 저장. 연락처가 들어 있어 저장소에는 넣지 않음
 - 2026-12-16: 요청서 #20. 카톡 공유 카드(Kakao SDK 2.7.4, Share.sendDefault feed). config.js에 KAKAO_JS_KEY(공개 키, 도메인 제한)·KAKAO_SUMMARY(월별 요약 문구). 카드 이미지·og:image = assets/kakao-card.jpg(1200×900). 요약 우선순위: 시트 '기도편지' 탭 '요약' 칸(선택, Code.gs 반영) → KAKAO_SUMMARY → 제목으로 자동 문구. 휴대폰+키 있음 → 카카오 카드, 실패·PC → 기본 공유/주소 복사. '#support'로 열면 후원 안내(#donate)로 이동. 카카오 디벨로퍼스 Web 도메인 https://chs820507.github.io 등록 필요. ?v=20261216
+- 2026-12-16: 요청서 #22. 카드 제목 호칭 '최해성 목사 · 한현아 사모'로 통일. ?v=20261216b

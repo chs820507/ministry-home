@@ -250,7 +250,7 @@ const shareKakao = async L => {
   K.Share.sendDefault({
     objectType: 'feed',
     content: {
-      title: `샬롬! 최해성 · 한현아 목사의 [${monthOf(L)} 기도편지]가 도착했습니다.`,
+      title: `샬롬! 최해성 목사 · 한현아 사모의 [${monthOf(L)} 기도편지]가 도착했습니다.`,
       description: summaryOf(L),
       imageUrl: SITE + 'assets/kakao-card.jpg',
       imageWidth: 1200, imageHeight: 900,
