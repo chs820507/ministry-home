@@ -131,7 +131,21 @@ const pickTheme = v => {
   if (v && v !== '1안') return v;
   return (window.SEASON_THEME || '').trim() === 'christmas' ? 'xmas' : v;
 };
+// 배너: 비면 기본(차밭), 'preset:키'면 assets/banners/키.jpg, 그 밖은 드라이브 사진 ID
+// 주소 끝 ?banner= 가 있으면 그것이 먼저(관리 화면 미리보기). 시트 값을 기다리지 않고 바로 바뀐다
+const applyBanner = v => {
+  const q = new URLSearchParams(location.search).get('banner');
+  if (q !== null) v = q;
+  v = String(v || '');
+  const hero = document.querySelector('.hero');
+  if (!hero) return;
+  if (!v || !/^(preset:[a-z]+|[\w-]{10,})$/.test(v)) { hero.style.removeProperty('--banner'); return; }
+  const m = v.match(/^preset:([a-z]+)$/);
+  const u = m ? new URL(`assets/banners/${m[1]}.jpg`, location.href).href : thumb(v).replace('w1200', 'w1600');
+  hero.style.setProperty('--banner', `url("${u}")`);
+};
 applyTheme(pickTheme(''));
+applyBanner('');
 
 /* ── 설정 반영 ── */
 const applySettings = s => {
@@ -141,12 +155,7 @@ const applySettings = s => {
   $('#pname').textContent = name.replace(/ (목사|사모)/g, '\u00A0$1');
   if (s.greeting) $('#greet').textContent = s.greeting;
   $('#sign').textContent = `인도네시아 ${church} (${denom}) · ${name}`;
-  // 배너: 비면 기본(차밭), 'preset:키'면 assets/banners/키.jpg, 그 밖은 드라이브 사진 ID
-  if (s.banner) {
-    const m = String(s.banner).match(/^preset:([a-z]+)$/);
-    const u = m ? new URL(`assets/banners/${m[1]}.jpg`, location.href).href : thumb(s.banner).replace('w1200', 'w1600');
-    document.querySelector('.hero').style.setProperty('--banner', `url("${u}")`);
-  }
+  applyBanner(s.banner);
   if (s.photo) $('#avatar').innerHTML = `<img src="${esc(thumb(s.photo))}" alt="${esc(name)} 사진" onerror="this.src='assets/emblem.png'">`;
 
   const links = [

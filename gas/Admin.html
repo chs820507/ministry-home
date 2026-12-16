@@ -261,7 +261,7 @@ dialog .bd{padding:18px;max-height:70vh;overflow:auto}
 <script>
 const $ = s => document.querySelector(s);
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const UI_VER = '20261216p';
+const UI_VER = '20261216q';
 const OLD_CODE = '서버 코드(Code.gs)가 관리 화면보다 예전 것입니다.\n① GitHub의 gas/Code.gs 전체를 Apps Script의 Code.gs에 붙여 넣고 저장\n② 배포 → 배포 관리 → 두 배포 모두 연필 → 새 버전 → 배포\n③ 이 화면 새로고침';
 const call = (fn, ...a) => new Promise((ok, no) => {
   const r = google.script.run.withSuccessHandler(ok).withFailureHandler(e => no(e));
@@ -275,7 +275,7 @@ const thumb = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURICompo
 let HOME = '', CUR_THEME = '';
 
 /* 미리보기 */
-const pv = theme => { $('#pv').src = HOME + '?' + (theme ? 'theme=' + theme + '&' : '') + 't=' + Date.now(); };
+const pv = theme => { $('#pv').src = HOME + '?' + (theme ? 'theme=' + theme + '&' : '') + 'banner=' + encodeURIComponent(SET['배너 사진 ID'] || '') + '&t=' + Date.now(); };
 $('#pvReload').onclick = () => pv(PICK_THEME);
 
 /* 탭 */
@@ -327,9 +327,10 @@ const drawBanners = () => {
   $('#bnGrid').innerHTML = tiles.join('');
   $('#bnGrid').querySelectorAll('button[data-v]').forEach(b => b.onclick = async () => {
     if (b.dataset.v === cur) return;
-    busy(true);
-    try { await call('adminSetBanner', b.dataset.v); SET['배너 사진 ID'] = b.dataset.v; drawBanners(); toast('배너를 바꿨습니다'); pv(PICK_THEME); }
-    catch (er) { fail(er); } busy(false);
+    // 누르는 즉시 표시와 미리보기를 바꾸고, 저장은 뒤에서. 실패하면 되돌린다
+    SET['배너 사진 ID'] = b.dataset.v; drawBanners(); pv(PICK_THEME); toast('배너를 바꾸는 중…');
+    try { await call('adminSetBanner', b.dataset.v); toast('배너를 바꿨습니다. 사역 홈에 바로 반영됩니다'); }
+    catch (er) { SET['배너 사진 ID'] = cur; drawBanners(); pv(PICK_THEME); fail(er); }
   });
 };
 $('#bnFile').onchange = async e => {

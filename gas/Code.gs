@@ -642,6 +642,7 @@ function setSetting(key, val) {
   const k = v.findIndex(r => String(r[0]).trim() === key);
   if (k >= 0) s.getRange(k + 2, 2).setValue(safe(val, 3000));
   else s.appendRow([key, safe(val, 3000), '']);
+  SpreadsheetApp.flush(); // 캐시를 지우기 전에 시트에 확실히 기록
 }
 function dataUrlBlob(dataUrl, name) {
   const m = String(dataUrl).match(/^data:(image\/[\w.+-]+);base64,(.+)$/);
@@ -652,7 +653,7 @@ function share(f) { try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveAp
 
 /* 처음 열 때 한 번에 */
 // 관리 화면 짝 맞춤: Admin.html의 UI_VER와 같아야 한다. 다르면 관리 화면이 '코드 다시 붙여 넣기' 안내를 띄움
-const CODE_VER = '20261216p';
+const CODE_VER = '20261216q';
 function adminInit() {
   must();
   const st = getSettings();
