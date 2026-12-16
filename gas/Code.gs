@@ -24,7 +24,7 @@ const SETTINGS = [
   ['이름', '최해성 목사', ''],
   ['인사말', '인도네시아 반둥에서 한인 성도들과 함께 말씀 위에 교회를 세워가고 있습니다. 귀한 기도로 동역해 주셔서 감사합니다.', '첫 화면 인사말'],
   ['프로필 사진 ID', '', '드라이브 사진 파일 ID. 사진은 [공유 → 링크가 있는 모든 사용자 → 뷰어]로'],
-  ['배너 사진 ID', '', '첫 화면 배경 사진 파일 ID. 비우면 기본 사진(차밭). 관리 화면에서 바꾸는 것이 편합니다'],
+  ['배너 사진 ID', '', '첫 화면 배경. 비우면 기본(차밭), preset:키 는 준비된 그림, 그 밖은 드라이브 사진 ID. 관리 화면에서 고르세요'],
   ['유튜브', '', '주소 전체 (https://...)'],
   ['인스타그램', '', '주소 전체'],
   ['블로그', '', '주소 전체'],
@@ -678,7 +678,13 @@ function adminUploadBanner(dataUrl) {
   clearCache();
   return f.getId();
 }
-function adminResetBanner() { must(); setSetting('배너 사진 ID', ''); clearCache(); return true; }
+// 준비된 배너 고르기: '' = 기본(차밭), 'preset:키' = 사역 홈 assets/banners/키.jpg
+function adminSetBanner(v) {
+  must();
+  v = String(v || '');
+  if (v && !/^preset:[a-z]+$/.test(v)) throw new Error('배너 값이 올바르지 않습니다.');
+  setSetting('배너 사진 ID', v); clearCache(); return true;
+}
 function adminUploadProfile(dataUrl) {
   must();
   const it = DriveApp.getFoldersByName('사역홈_프로필사진');

@@ -193,50 +193,99 @@ a.dn{border-color:var(--pri);background:var(--sec)}
 .lbnav{display:flex;align-items:center;gap:16px;margin-top:14px;color:#fff;font-size:16px;font-weight:700}
 .lbnav button{min-width:76px;min-height:44px;border:1px solid #fff8;border-radius:10px;background:none;color:#fff;font-size:16px;cursor:pointer}
 
-/* ── 성탄 테마 (html.xmas, config.js SEASON_THEME) ── */
+/* ── 테마 꾸밈 (html[data-deco=키]) — 성탄 디자인을 모든 테마로 넓힘. 테마마다 색·줄무늬·기호·움직임만 다르다 ──
+   --dF 테두리(금빛) · --dA 포인트색 · --dS 기호색 · --dV 아래 말씀 글자색 · --dSym 제목 앞 기호 · --dPray 기도제목 앞 그림 · --dStripe 기도편지 위 띠 */
+html[data-deco]{--dF:#D4B07A;--dA:#9E242A;--dS:#C9A262;--dV:#7A2A20;--dSym:"✦";--dPray:"🕯 ";--dDot:rgba(212,176,122,.18);--dG:#FFFDF8;--dDon:var(--sec);
+  --dStripe:linear-gradient(90deg,transparent,var(--dF) 20%,var(--dF) 80%,transparent)}
+html[data-deco=xmas]{--dDon:#FBF1EE;--dStripe:repeating-linear-gradient(90deg,#9E242A 0 18px,#D4B07A 18px 22px,#1F4E3D 22px 40px,#D4B07A 40px 44px)}
+html[data-deco=advent]{--dF:#C9A262;--dA:#5E3C86;--dV:#4B2E6B;--dDot:rgba(122,90,166,.15);--dG:#FCFAFE;
+  --dStripe:repeating-linear-gradient(90deg,#5E3C86 0 22px,#C9A262 22px 25px,#5E3C86 25px 47px,#C9A262 47px 50px,#C77AA0 50px 72px,#C9A262 72px 75px,#5E3C86 75px 97px,#C9A262 97px 100px)}
+html[data-deco=newyear]{--dF:#C9A262;--dA:#17527E;--dV:#0B2740;--dSym:"✧";--dPray:"✨ ";--dDot:rgba(46,134,190,.13);--dG:#FBFDFF;
+  --dStripe:linear-gradient(90deg,#0B2740,#17527E 35%,#C9A262 50%,#17527E 65%,#0B2740)}
+html[data-deco=lent]{--dF:#A595B5;--dA:#4A3F55;--dS:#8C7DA0;--dV:#4A3F55;--dSym:"✝";--dPray:"✝ ";--dDot:rgba(74,63,85,.10);--dG:#FCFBFD;
+  --dStripe:linear-gradient(90deg,transparent,#4A3F55 25%,#8C7DA0 50%,#4A3F55 75%,transparent)}
+html[data-deco=easter]{--dF:#D9B45A;--dA:#2F6A8A;--dS:#D2A645;--dV:#24506B;--dPray:"🌷 ";--dDot:rgba(217,180,90,.2);--dG:#FFFEF8;
+  --dStripe:linear-gradient(90deg,#2F6A8A,#7FB0C9 30%,#F2D58A 50%,#7FB0C9 70%,#2F6A8A)}
+html[data-deco=pentecost]{--dF:#E3A857;--dA:#B23A1E;--dS:#E08A3C;--dV:#8E2A12;--dPray:"🕊 ";--dDot:rgba(240,138,60,.14);--dG:#FFFCF8;
+  --dStripe:linear-gradient(90deg,#6E1A0E,#B23A1E 30%,#F08A3C 65%,#F2C46B)}
+html[data-deco=thanks]{--dF:#C9A262;--dA:#8E651E;--dS:#B98A3A;--dV:#6B4E1E;--dPray:"🌾 ";--dDot:rgba(142,101,30,.13);--dG:#FFFDF8;
+  --dStripe:repeating-linear-gradient(90deg,#8E651E 0 16px,#D8B26A 16px 20px,#5A4A38 20px 36px,#D8B26A 36px 40px)}
+html[data-deco=a]{--dF:#B9A27A;--dA:#1F4E3D;--dS:#A9592F;--dV:#1F4E3D;--dPray:"🌿 ";--dDot:rgba(31,78,61,.08);
+  --dStripe:linear-gradient(90deg,#1F4E3D,#3E7B57 40%,#B9A27A 50%,#3E7B57 60%,#1F4E3D)}
+html[data-deco=b]{--dF:#9FB4CF;--dA:#1B365D;--dS:#8F6A1E;--dV:#1B365D;--dPray:"🌊 ";--dDot:rgba(27,54,93,.08);--dG:#FBFCFE;
+  --dStripe:repeating-linear-gradient(90deg,#1B365D 0 20px,#9FB4CF 20px 24px,#2F5A8A 24px 44px,#9FB4CF 44px 48px)}
+html[data-deco=earth]{--dF:#B89A6A;--dA:#5C4630;--dS:#8E651E;--dV:#5C4630;--dSym:"◆";--dPray:"⛰ ";--dDot:rgba(92,70,48,.09);
+  --dStripe:linear-gradient(90deg,#5C4630,#B89A6A 50%,#5C4630)}
+html[data-deco=ink]{--dF:#A7ABAF;--dA:#23272B;--dS:#2F6F5E;--dV:#23272B;--dSym:"—";--dPray:"📖 ";--dDot:rgba(0,0,0,.05);--dG:#FFFFFF;
+  --dStripe:linear-gradient(90deg,#23272B 0 70%,#2F6F5E 70%)}
+
+/* 첫 화면: 금빛 테두리 + 움직이는 장식(.snow 자리) */
+html[data-deco] .hero{border-bottom:3px solid var(--dF);box-shadow:0 3px 0 var(--dA)}
 .snow{display:none}
-html.xmas .hero{border-bottom:3px solid #D4B07A;box-shadow:0 3px 0 #9E242A}
-html.xmas .snow{display:block;position:absolute;inset:0;pointer-events:none;opacity:.55;
+html[data-deco] .snow{display:block;position:absolute;inset:0;pointer-events:none}
+html[data-deco=xmas] .snow{opacity:.55;
   background-image:radial-gradient(circle,#fff 0 1.6px,transparent 2.2px),radial-gradient(circle,#fff 0 1.1px,transparent 1.7px),radial-gradient(circle,#fffbe9 0 2.2px,transparent 2.9px);
   background-size:110px 130px,70px 90px,170px 210px;background-position:0 0,35px 20px,60px 40px;
   animation:snow 26s linear infinite}
 @keyframes snow{to{background-position:30px 390px,75px 380px,100px 460px}}
-@media (prefers-reduced-motion:reduce){html.xmas .snow{animation:none}}
-.xbadge{display:inline-block;margin:0 0 12px;padding:4px 14px;border:1px solid #D4B07A;border-radius:999px;background:rgba(0,0,0,.22);color:#F1DDB0;font-size:15px;font-weight:600;letter-spacing:.2px}
+/* 대림절·송구영신: 반짝이는 별 */
+html[data-deco=advent] .snow,html[data-deco=newyear] .snow{
+  background-image:radial-gradient(circle,#FFF4D6 0 1.3px,transparent 2px),radial-gradient(circle,#F2D58A 0 1.8px,transparent 2.6px),radial-gradient(circle,#fff 0 .9px,transparent 1.4px);
+  background-size:150px 120px,230px 190px,90px 70px;background-position:20px 10px,90px 60px,40px 30px;animation:twinkle 4.5s ease-in-out infinite alternate}
+html[data-deco=newyear] .snow{background-size:120px 100px,180px 150px,70px 60px;animation-duration:2.8s}
+@keyframes twinkle{from{opacity:.25}to{opacity:.8}}
+/* 부활절: 위에서 비치는 빛줄기 */
+html[data-deco=easter] .snow{background:repeating-conic-gradient(from 180deg at 50% -15%,rgba(255,236,190,.13) 0 5deg,transparent 5deg 13deg);
+  -webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%);animation:rays 9s ease-in-out infinite alternate}
+@keyframes rays{from{opacity:.6}to{opacity:1}}
+/* 성령강림절: 위로 오르는 불씨 */
+html[data-deco=pentecost] .snow{opacity:.6;
+  background-image:radial-gradient(circle,#FFD27A 0 1.6px,transparent 2.4px),radial-gradient(circle,#FF9A4D 0 1.2px,transparent 1.9px),radial-gradient(circle,#FFE6B0 0 2px,transparent 2.8px);
+  background-size:120px 140px,80px 100px,190px 230px;background-position:0 0,40px 30px,70px 50px;animation:ember 20s linear infinite}
+@keyframes ember{to{background-position:-30px -420px,-60px -400px,-20px -460px}}
+/* 감사절: 천천히 내려오는 낙엽빛 */
+html[data-deco=thanks] .snow{opacity:.5;
+  background-image:radial-gradient(ellipse 3px 2px,#F2C46B 0 60%,transparent 100%),radial-gradient(ellipse 2.4px 1.6px,#E39A4C 0 60%,transparent 100%);
+  background-size:130px 150px,90px 120px;background-position:0 0,50px 40px;animation:snow 40s linear infinite}
+@media (prefers-reduced-motion:reduce){html[data-deco] .snow{animation:none}}
+
+.xbadge{display:inline-block;margin:0 0 12px;padding:4px 14px;border:1px solid var(--dF,#D4B07A);border-radius:999px;background:rgba(0,0,0,.22);color:#F1DDB0;font-size:15px;font-weight:600;letter-spacing:.2px}
 .xbadge[hidden],.xverse[hidden],.xgreet[hidden]{display:none!important}
 .xbadge i,.xgreet .xt i{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600}
-.xgreet{background:#FFFDF8;border:1.5px solid #D4B07A;box-shadow:inset 0 0 0 4px #FFFDF8,inset 0 0 0 5px rgba(158,36,42,.35);padding:20px;text-align:center}
-.xgreet .xt{color:#9E242A;font-size:19px;margin-bottom:8px}
+/* 인사 카드: 액자처럼 두 겹 테두리 */
+.xgreet{background:var(--dG,#FFFDF8);border:1.5px solid var(--dF,#D4B07A);box-shadow:inset 0 0 0 4px var(--dG,#FFFDF8),inset 0 0 0 5px rgba(0,0,0,.18);padding:20px;text-align:center}
+@supports (color:color-mix(in srgb,red,blue)){.xgreet{box-shadow:inset 0 0 0 4px var(--dG,#FFFDF8),inset 0 0 0 5px color-mix(in srgb,var(--dA,#9E242A) 35%,transparent)}}
+.xgreet .xt{color:var(--dA,#9E242A);font-size:19px;margin-bottom:8px}
 .xgreet p{word-break:keep-all;line-height:1.75;color:var(--ink)}
-html.xmas .badge:not(.old){background:#9E242A}
-html.xmas #donate{border:1.5px solid #D4B07A}
-html.xmas .hero .btn.light{box-shadow:0 0 0 2px #D4B07A}
+html[data-deco] .badge:not(.old){background:var(--dA)}
+html[data-deco] #donate{border:1.5px solid var(--dF)}
+html[data-deco] .hero .btn.light{box-shadow:0 0 0 2px var(--dF)}
 
-/* ── 성탄 테마: 페이지 전체 ── */
-html.xmas body{--bg:#FAF5EC;--line:#E8DAC3;--sec:#F5EEE2;--acc:#9E242A;
-  background-color:var(--bg);
-  background-image:radial-gradient(circle,rgba(212,176,122,.18) 0 1.2px,transparent 1.8px);
+/* 페이지 전체 */
+html.xmas body{--bg:#FAF5EC;--line:#E8DAC3;--sec:#F5EEE2;--acc:#9E242A}
+html[data-deco] body{background-color:var(--bg);
+  background-image:radial-gradient(circle,var(--dDot) 0 1.2px,transparent 1.8px);
   background-size:34px 34px;background-attachment:fixed}
-html.xmas .card{position:relative;overflow:hidden;box-shadow:0 2px 10px rgba(110,80,40,.06)}
-html.xmas .card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
-  background:linear-gradient(90deg,transparent,#D4B07A 20%,#D4B07A 80%,transparent)}
-html.xmas #letter::before{height:5px;
-  background:repeating-linear-gradient(90deg,#9E242A 0 18px,#D4B07A 18px 22px,#1F4E3D 22px 40px,#D4B07A 40px 44px)}
-html.xmas .xgreet::before{display:none}
-html.xmas .card h2:not(.ltitle)::before{content:"✦";color:#C9A262;font-size:.8em;margin-right:8px;vertical-align:2px}
-html.xmas .quick a{border-color:var(--line);box-shadow:0 2px 10px rgba(110,80,40,.07)}
-html.xmas .quick a:nth-child(4n+2) svg,html.xmas .quick a:nth-child(4n+3) svg{fill:#9E242A}
-html.xmas .quick a[data-k=donate]{background:#FBF1EE;border:1.5px solid #D4B07A}
-html.xmas .quick a[data-k=donate] svg{fill:#9E242A}
-html.xmas .pray{background:#F6EFE2;border:1px solid #E8DAC3}
-html.xmas .pray li::before{background:#9E242A}
-html.xmas .pray h3::before{content:"🕯 ";}
-html.xmas .answer{border-left-color:#D4B07A}
-html.xmas .answer h3{color:#9E242A}
-html.xmas .btn.ghost{border-color:#9E242A;color:#9E242A}
-html.xmas .xverse{text-align:center;margin:8px 0 28px;padding:22px 10px 0;border-top:1px solid #D4B07A;position:relative}
-html.xmas .xverse::before{content:"✦";position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--bg);color:#C9A262;padding:0 10px;font-size:15px}
-.xverse p{font-size:16px;line-height:1.75;color:#7A2A20;font-weight:600;word-break:keep-all}
+html[data-deco] .card{position:relative;overflow:hidden;box-shadow:0 2px 10px rgba(70,55,40,.06)}
+html[data-deco] .card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--dF) 20%,var(--dF) 80%,transparent)}
+html[data-deco] #letter::before{height:5px;background:var(--dStripe)}
+html[data-deco] .xgreet::before{display:none}
+html[data-deco] .card h2:not(.ltitle)::before{content:var(--dSym);color:var(--dS);font-size:.8em;margin-right:8px;vertical-align:2px}
+html[data-deco] .quick a{border-color:var(--line);box-shadow:0 2px 10px rgba(70,55,40,.07)}
+html[data-deco] .quick a:nth-child(4n+2) svg,html[data-deco] .quick a:nth-child(4n+3) svg{fill:var(--dA)}
+html[data-deco] .quick a[data-k=donate]{background:var(--dDon);border:1.5px solid var(--dF)}
+html[data-deco] .quick a[data-k=donate] svg{fill:var(--dA)}
+html[data-deco] .pray{background:var(--sec);border:1px solid var(--line)}
+html[data-deco] .pray li::before{background:var(--dA)}
+html[data-deco] .pray h3::before{content:var(--dPray)}
+html[data-deco] .answer{border-left-color:var(--dF)}
+html[data-deco] .answer h3{color:var(--dA)}
+html[data-deco] .btn.ghost{border-color:var(--dA);color:var(--dA)}
+/* 맨 아래 말씀 */
+html[data-deco] .xverse{text-align:center;margin:8px 0 28px;padding:22px 10px 0;border-top:1px solid var(--dF);position:relative}
+html[data-deco] .xverse::before{content:var(--dSym);position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--bg);color:var(--dS);padding:0 10px;font-size:15px}
+.xverse p{font-size:16px;line-height:1.75;color:var(--dV,#7A2A20);font-weight:600;word-break:keep-all}
 .xverse small{display:block;margin-top:6px;font-size:14px;color:var(--sub)}
 
 /* 구독 전환 (요청서 #35) */

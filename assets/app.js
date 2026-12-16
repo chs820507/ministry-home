@@ -86,17 +86,41 @@ const themeKey = v => {
   const hit = Object.keys(THEMES).find(k => v && (THEMES[k].name === v || v.indexOf(THEMES[k].name) === 0 || THEMES[k].name.indexOf(v) === 0));
   return hit || 'a';
 };
+// 테마 꾸밈: 첫 화면 배지 · 인사 카드(절기만) · 맨 아래 말씀. 모양은 style.css html[data-deco=키]
+const YR = new Date().getFullYear(), MO = new Date().getMonth();
+const DECO = {
+  a: { badge: '🌿 <i>Bandung</i> · Indonesia', fv: '그는 시냇가에 심은 나무가 철을 따라 열매를 맺으며 그 잎사귀가 마르지 아니함 같으니 그가 하는 모든 일이 다 형통하리로다', fr: '시편 1:3' },
+  b: { badge: '🌊 <i>Bandung</i> · Indonesia', fv: '이는 물이 바다를 덮음 같이 여호와의 영광을 인정하는 것이 세상에 가득함이니라', fr: '하박국 2:14' },
+  earth: { badge: '⛰ <i>Bandung</i> · Indonesia', fv: '그러므로 누구든지 나의 이 말을 듣고 행하는 자는 그 집을 반석 위에 지은 지혜로운 사람 같으리니', fr: '마태복음 7:24' },
+  ink: { badge: '📖 <i>Bandung</i> · Indonesia', fv: '주의 말씀은 내 발에 등이요 내 길에 빛이니이다', fr: '시편 119:105' },
+  advent: { badge: '🕯 <i>Advent</i> · 대림절', title: '🕯 <i>Advent</i>', greet: '다시 오실 주님을 기다리는 대림절입니다. 어둠 속에 비추시는 그 빛이 동역자님의 기다림 위에도 머물기를 기도합니다.' },
+  xmas: { badge: `🎄 <i>Merry Christmas</i> · ${MO === 0 ? YR - 1 : YR}`, title: '🎄 <i>Merry Christmas</i>', greet: '가장 낮은 곳에 임하신 임마누엘 예수 그리스도의 평강이 동역자님의 가정과 일터 위에 가득하시기를 축복합니다.', fv: '지극히 높은 곳에서는 하나님께 영광이요<br>땅에서는 하나님이 기뻐하신 사람들 중에 평화로다', fr: '누가복음 2:14' },
+  newyear: { badge: `✨ <i>Happy New Year</i> · ${MO >= 10 ? YR + 1 : YR}`, title: '✨ <i>Happy New Year</i>', greet: '지난 한 해를 지켜 주신 하나님께 감사드립니다. 새해에도 새 일을 행하시는 주님과 함께 걸어가시기를 축복합니다.', fr: '이사야 43:19 상' },
+  lent: { badge: '✝ <i>Lent</i> · 사순절', title: '✝ <i>Lent</i>', greet: '주님의 고난을 묵상하는 사순절입니다. 우리 대신 상하신 그 사랑 앞에 함께 머무르기를 소망합니다.', fr: '이사야 53:5 상' },
+  easter: { badge: '🌅 <i>He is Risen</i> · 부활절', title: '🌅 <i>He is Risen</i>', greet: '그리스도께서 죽음을 이기고 다시 사셨습니다. 부활의 생명과 소망이 동역자님의 가정과 일터에 가득하기를 축복합니다.' },
+  pentecost: { badge: '🔥 <i>Pentecost</i> · 성령강림절', title: '🕊 <i>Pentecost</i>', greet: '약속하신 성령께서 교회에 임하신 날을 기억합니다. 반둥에서도, 동역자님의 자리에서도 복음의 증인으로 살아가도록 함께 기도합니다.' },
+  thanks: { badge: '🌾 <i>Thanksgiving</i> · 감사절', title: '🌾 <i>Thanksgiving</i>', greet: '한 해 동안 베풀어 주신 은혜에 감사드립니다. 기도와 사랑으로 함께해 주신 동역자님께도 깊이 감사드립니다.' }
+};
 const applyTheme = v => {
-  const k = themeKey(v), t = THEMES[k], x = k === 'xmas';
+  const k = themeKey(v), t = THEMES[k], x = k === 'xmas', d = DECO[k] || {}, root = document.documentElement;
   // 성탄은 요청서 #28~#30의 성탄 디자인(html.xmas)을 그대로 쓴다. 바탕 변수는 숲(a) 위에 덮어씀
   document.body.dataset.palette = x ? 'a' : k;
-  document.documentElement.classList.toggle('xmas', x);
-  document.querySelectorAll('.xbadge, #xgreet, .xverse').forEach(e => { e.hidden = !x; });
+  root.classList.toggle('xmas', x);
+  root.dataset.deco = k;
   document.body.classList.toggle('season', !!t.season && !x);
-  const box = $('#season');
-  if (!box) return;
-  box.hidden = !t.season || x;
-  if (t.season) { $('#sName').textContent = t.season; $('#sVerse').textContent = t.verse; $('#sRef').textContent = t.ref; }
+  const bd = $('.xbadge'); if (bd) { bd.innerHTML = d.badge || ''; bd.hidden = !d.badge; }
+  const g = $('#xgreet');
+  if (g) {
+    g.hidden = !d.greet;
+    if (d.greet) { g.querySelector('.xt').innerHTML = d.title; g.querySelector('p:last-child').textContent = d.greet; g.setAttribute('aria-label', t.name + ' 인사'); }
+  }
+  const fv = $('.xverse');
+  if (fv) {
+    const vt = d.fv || t.verse, vr = d.fr || (t.ref || '').replace(/(\d+)장 (\d+)[절편]/, '$1:$2').replace(/(\d+)편 (\d+)절/, '$1:$2');
+    fv.hidden = !vt;
+    if (vt) { fv.querySelector('p').innerHTML = `“${vt}”`; fv.querySelector('small').textContent = vr; }
+  }
+  const box = $('#season'); if (box) box.hidden = true; // 절기 말씀은 맨 아래(.xverse)로 옮김
 };
 // 우선순위: 주소의 ?theme= (미리보기) → 시트 '색 조합'(관리 화면에서 고른 테마) → config.js SEASON_THEME → 숲
 // 시트 값이 비었거나 예전 기본값 '1안'이면 고르지 않은 것으로 본다
@@ -117,7 +141,12 @@ const applySettings = s => {
   $('#pname').textContent = name.replace(/ (목사|사모)/g, '\u00A0$1');
   if (s.greeting) $('#greet').textContent = s.greeting;
   $('#sign').textContent = `인도네시아 ${church} (${denom}) · ${name}`;
-  if (s.banner) document.querySelector('.hero').style.setProperty('--banner', `url("${thumb(s.banner).replace('w1200', 'w1600')}")`);
+  // 배너: 비면 기본(차밭), 'preset:키'면 assets/banners/키.jpg, 그 밖은 드라이브 사진 ID
+  if (s.banner) {
+    const m = String(s.banner).match(/^preset:([a-z]+)$/);
+    const u = m ? new URL(`assets/banners/${m[1]}.jpg`, location.href).href : thumb(s.banner).replace('w1200', 'w1600');
+    document.querySelector('.hero').style.setProperty('--banner', `url("${u}")`);
+  }
   if (s.photo) $('#avatar').innerHTML = `<img src="${esc(thumb(s.photo))}" alt="${esc(name)} 사진" onerror="this.src='assets/emblem.png'">`;
 
   const links = [

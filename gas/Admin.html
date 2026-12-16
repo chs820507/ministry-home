@@ -32,6 +32,11 @@ textarea{min-height:90px;resize:vertical}
 .row>*{flex:1 1 180px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 20px;border-radius:10px;border:1px solid var(--pri);background:var(--pri);color:#fff;font:inherit;font-weight:700;cursor:pointer;flex:0 0 auto}
 .btn.ghost{background:#fff;color:var(--pri)}
+.bngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.bngrid button{padding:0;border:2px solid transparent;border-radius:8px;background:#fff;cursor:pointer;text-align:left;overflow:hidden}
+.bngrid button img{display:block;width:100%;aspect-ratio:5/3;object-fit:cover}
+.bngrid button span{display:block;font-size:12px;padding:4px 6px;color:#333}
+.bngrid button.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri)}
 .btn.red{background:#fff;border-color:var(--red);color:var(--red)}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px;font-weight:600}
 .btn:disabled{opacity:.5;cursor:default}
@@ -110,9 +115,10 @@ dialog .bd{padding:18px;max-height:70vh;overflow:auto}
       <div style="flex:0 0 96px"><img id="pfImg" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;background:#eee;border:1px solid var(--line)"></div>
       <div><label for="pfFile">프로필 사진 <small>바꾸려면 사진을 고르세요</small></label><input type="file" id="pfFile" accept="image/*"></div>
     </div>
-    <label for="bnFile">첫 화면 배너 사진 <small>가로 사진 권장 · 모든 테마에 함께 쓰입니다(절기 테마는 사진 위에 절기 색이 덮입니다)</small></label>
-    <img id="bnImg" alt="" style="width:100%;max-width:420px;aspect-ratio:5/3;object-fit:cover;border-radius:8px;background:#eee;border:1px solid var(--line);display:block;margin-bottom:6px">
-    <div class="row" style="align-items:center"><div><input type="file" id="bnFile" accept="image/*"></div><div style="flex:0 0 auto"><button type="button" class="btn ghost" id="bnReset">기본 사진(차밭)으로</button></div></div>
+    <label>첫 화면 배너 <small>하나를 누르면 바로 바뀝니다 · 모든 테마에 함께 쓰입니다(절기 테마는 그 위에 절기 색이 덮입니다)</small></label>
+    <div class="bngrid" id="bnGrid"></div>
+    <label for="bnFile" style="margin-top:10px">내 사진으로 <small>가로 사진 · 차분한 배경 · 얼굴이 크게 나온 사진은 피하세요</small></label>
+    <input type="file" id="bnFile" accept="image/*">
     <label for="f-이름">이름</label><input type="text" id="f-이름">
     <div class="row">
       <div><label for="f-교회명">교회 이름</label><input type="text" id="f-교회명"></div>
@@ -300,7 +306,24 @@ let SET = {};
 const fillInfo = () => {
   Object.keys(SET).forEach(k => { const el = document.getElementById('f-' + k); if (el) el.value = SET[k]; });
   $('#pfImg').src = SET['프로필 사진 ID'] ? thumb(SET['프로필 사진 ID'], 200) : HOME + 'assets/emblem.png';
-  $('#bnImg').src = SET['배너 사진 ID'] ? thumb(SET['배너 사진 ID'], 800) : HOME + 'assets/banner.jpg';
+  drawBanners();
+};
+const BANNERS = [['', '반둥 차밭(기본)'], ['volcano', '반둥 화산·해돋이'], ['indonesia', '인도네시아 지도'], ['world', '세계 선교'],
+  ['route', '비전트립·단기선교'], ['rock', '반석 위의 교회'], ['path', '제자의 길'], ['batik', '바틱 구름 문양']];
+const drawBanners = () => {
+  const cur = SET['배너 사진 ID'] || '', own = cur && !/^preset:/.test(cur);
+  const tiles = BANNERS.map(([k, n]) => {
+    const v = k ? 'preset:' + k : '', src = HOME + (k ? 'assets/banners/' + k + '.jpg' : 'assets/banner.jpg');
+    return `<button type="button" data-v="${v}" class="${v === cur ? 'on' : ''}"><img src="${src}" alt="" loading="lazy"><span>${n}</span></button>`;
+  });
+  if (own) tiles.push(`<button type="button" class="on" disabled><img src="${thumb(cur, 400)}" alt=""><span>내 사진(지금 사용 중)</span></button>`);
+  $('#bnGrid').innerHTML = tiles.join('');
+  $('#bnGrid').querySelectorAll('button[data-v]').forEach(b => b.onclick = async () => {
+    if (b.dataset.v === cur) return;
+    busy(true);
+    try { await call('adminSetBanner', b.dataset.v); SET['배너 사진 ID'] = b.dataset.v; drawBanners(); toast('배너를 바꿨습니다'); pv(PICK_THEME); }
+    catch (er) { fail(er); } busy(false);
+  });
 };
 $('#bnFile').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -308,12 +331,7 @@ $('#bnFile').onchange = async e => {
   try { const id = await call('adminUploadBanner', await shrink(f, 1600)); SET['배너 사진 ID'] = id; fillInfo(); toast('배너 사진을 바꿨습니다'); pv(PICK_THEME); }
   catch (er) { fail(er); } busy(false); e.target.value = '';
 };
-$('#bnReset').onclick = async () => {
-  if (!SET['배너 사진 ID'] || !confirm('기본 사진(차밭)으로 되돌릴까요?')) return;
-  busy(true);
-  try { await call('adminResetBanner'); SET['배너 사진 ID'] = ''; fillInfo(); toast('기본 사진으로 되돌렸습니다'); pv(PICK_THEME); }
-  catch (er) { fail(er); } busy(false);
-};
+
 $('#pfFile').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   busy(true);
