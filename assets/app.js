@@ -243,8 +243,12 @@ const loadKakao = () => kakaoReady || (kakaoReady = new Promise((ok, no) => {
 if (KKEY) loadKakao().catch(() => {});
 
 const monthOf = L => { const m = String(L.id).match(/^\d{4}-(\d{2})/); return m ? Number(m[1]) + '월' : label(L.id); };
+const CARD = (() => {
+  const C = window.KAKAO_CARD || {};
+  return C[(window.SEASON_THEME || '').trim() === 'christmas' ? 'christmas' : 'normal'] || {};
+})();
 const summaryOf = L => {
-  const fixed = (window.KAKAO_DESC || '').trim();
+  const fixed = (CARD.desc || '').trim();
   if (fixed) return fixed;
   const map = window.KAKAO_SUMMARY || {};
   const s = (L.summary || map[String(L.id).slice(0, 7)] || '').trim();
@@ -255,13 +259,13 @@ const shareKakao = async L => {
   if (!K.isInitialized()) K.init(KKEY);
   const link = {mobileWebUrl: SITE, webUrl: SITE};
   const give = {mobileWebUrl: SITE + '#support', webUrl: SITE + '#support'};
-  const tpl = (window.KAKAO_TITLE || '').trim() || '샬롬! 최해성 목사 · 한현아 사모의 [{월} 기도편지]가 도착했습니다.';
+  const tpl = (CARD.title || '').trim() || '샬롬! 최해성 목사 · 한현아 사모의 [{월} 기도편지]가 도착했습니다.';
   const o = {
     objectType: 'feed',
     content: {
       title: tpl.replace('{월}', monthOf(L)),
       description: summaryOf(L),
-      imageUrl: SITE + 'assets/kakao-card.jpg?v=' + (window.KAKAO_IMG_V || '1'),
+      imageUrl: SITE + (CARD.image || 'assets/kakao-card.jpg') + '?v=' + (window.KAKAO_IMG_V || '1'),
       imageWidth: 1200, imageHeight: 900,
       link
     },

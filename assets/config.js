@@ -16,11 +16,21 @@ window.KAKAO_SUMMARY = {
   '2026-11': '임마누엘 평강을 전합니다. [새 소식 보기]를 눌러 보세요.'
 };
 
-/* 카드 제목. {월} 자리에 '11월'처럼 들어간다(없어도 된다). 성탄 시즌이 끝나면 '샬롬! …'으로 바꾼다. */
-window.KAKAO_TITLE = '🎄 Merry Christmas! 최해성 목사 · 한현아 사모입니다';
-
-/* 카드 본문을 달과 상관없이 이 문구로 고정한다(절기용). 비우면 시트 '요약' 칸 → KAKAO_SUMMARY → 자동 문구 순서로 돌아간다. */
-window.KAKAO_DESC = '✨ 임마누엘 평강을 축복합니다. ❤️ [새 소식 보기]를 눌러 보세요.';
+/* 카톡 공유 카드 문구. 위 SEASON_THEME 에 따라 자동으로 고른다.
+   제목의 {월} 자리에는 '11월'처럼 들어간다(없어도 된다).
+   본문(DESC)을 비우면 시트 '요약' 칸 → KAKAO_SUMMARY → 자동 문구 순서로 쓴다. */
+window.KAKAO_CARD = {
+  christmas: {
+    title: '🎄 Merry Christmas! 최해성 목사 · 한현아 사모입니다',
+    desc: '✨ 임마누엘 평강을 축복합니다. ❤️ [새 소식 보기]를 눌러 보세요.',
+    image: 'assets/kakao-card.jpg'
+  },
+  normal: {
+    title: '최해성 목사 · 한현아 사모',
+    desc: '사역 홈 · 반둥한인반석교회 — 이번 달 기도편지와 기도제목을 나눕니다.',
+    image: 'assets/kakao-card-basic.jpg'
+  }
+};
 
 /* 카드 이미지를 바꾸면 이 값을 올린다(카카오톡이 옛 이미지를 기억하지 않도록). */
 window.KAKAO_IMG_V = '20261216c';
