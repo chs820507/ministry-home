@@ -1,7 +1,17 @@
-/* 1안 아이보리·딥그린 (기본) / 2안 화이트·딥네이비 */
-:root{color-scheme:light}
-body[data-palette=a]{--bg:#FAF7F2;--card:#FFFFFF;--line:#E8E2D8;--pri:#1F4E3D;--sec:#EBF2EE;--acc:#B5653B;--ink:#222222;--sub:#5F5B54}
-body[data-palette=b]{--bg:#F4F6F9;--card:#FFFFFF;--line:#DCE2EA;--pri:#1B365D;--sec:#EDF2F8;--acc:#B8862D;--ink:#1E242B;--sub:#5A6572}
+/* 테마: body[data-palette=키] — 일반 4종(a 숲·b 바다·earth 흙빛·ink 먹) + 절기 7종(body.season) */
+:root{color-scheme:light;--gold:#D8C49C}
+body[data-palette=a]{--bg:#FAF7F2;--card:#FFFFFF;--line:#E8E2D8;--pri:#1F4E3D;--sec:#EBF2EE;--acc:#A9592F;--ink:#222222;--sub:#5F5B54;--ov:31,78,61}
+body[data-palette=b]{--bg:#F4F6F9;--card:#FFFFFF;--line:#DCE2EA;--pri:#1B365D;--sec:#EDF2F8;--acc:#8F6A1E;--ink:#1E242B;--sub:#5A6572;--ov:27,54,93}
+body[data-palette=earth]{--bg:#F3EDE2;--card:#FFFDF9;--line:#E3D8C4;--pri:#5C4630;--sec:#EFE5D3;--acc:#8E651E;--ink:#2E2419;--sub:#5A4A38;--ov:74,56,36}
+body[data-palette=ink]{--bg:#F5F5F3;--card:#FFFFFF;--line:#E2E2DE;--pri:#23272B;--sec:#ECEDEA;--acc:#2F6F5E;--ink:#1B1D1F;--sub:#5C5F62;--ov:28,31,34}
+/* 절기: 상단은 사진 대신 교회 현수막 방식의 대각선 그라데이션 + 빛 번짐 */
+body[data-palette=advent]{--bg:#F7F4FA;--card:#FFFFFF;--line:#E4DCEC;--pri:#4B2E6B;--sec:#EFE9F5;--acc:#9A6B1F;--ink:#231C2B;--sub:#5E5568;--h1:#5E3C86;--h2:#2F1B47;--h3:#160B24;--glow:122,90,166}
+body[data-palette=xmas]{--bg:#FBF7F3;--card:#FFFFFF;--line:#EEDFD9;--pri:#8E1A2A;--sec:#F6ECEA;--acc:#9A6B1F;--ink:#2A1A1C;--sub:#65575A;--h1:#8E1A2A;--h2:#4A0A14;--h3:#1C0307;--glow:242,200,115}
+body[data-palette=newyear]{--bg:#F4F6F9;--card:#FFFFFF;--line:#DCE2EA;--pri:#0B2740;--sec:#EAF0F6;--acc:#9A6B1F;--ink:#16202B;--sub:#566271;--h1:#17527E;--h2:#0B2740;--h3:#05182B;--glow:46,134,190}
+body[data-palette=lent]{--bg:#F5F4F6;--card:#FFFFFF;--line:#E2DFE5;--pri:#4A3F55;--sec:#EDEBEF;--acc:#7E6446;--ink:#211D25;--sub:#5D5862;--h1:#4A3F55;--h2:#2B2433;--h3:#120E16;--glow:110,95,125}
+body[data-palette=easter]{--bg:#FFFDF7;--card:#FFFFFF;--line:#EFE6D2;--pri:#24506B;--sec:#F6F1E4;--acc:#9A6B1F;--ink:#1E2A31;--sub:#56616A;--h1:#2F6A8A;--h2:#1C3A52;--h3:#0E1F2E;--glow:242,200,115}
+body[data-palette=pentecost]{--bg:#FCF7F4;--card:#FFFFFF;--line:#F0DFD6;--pri:#A02F14;--sec:#F8EAE4;--acc:#9A6B1F;--ink:#2B1A15;--sub:#66544D;--h1:#B23A1E;--h2:#6E1A0E;--h3:#2E0904;--glow:240,138,60}
+body[data-palette=thanks]{--bg:#F3EDE2;--card:#FFFDF9;--line:#E3D8C4;--pri:#6B4E1E;--sec:#EFE5D3;--acc:#8E651E;--ink:#2E2419;--sub:#5A4A38;--h1:#8E651E;--h2:#5A4A38;--h3:#2E2419;--glow:216,178,106}
 
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:56px}
@@ -13,8 +23,11 @@ button,input,textarea{font:inherit;color:inherit}
 
 /* ① 소개 */
 .hero{position:relative;background-color:var(--pri);background-image:linear-gradient(rgba(var(--ov),.78),rgba(var(--ov),.5)),url(banner.jpg);background-size:cover;background-position:center;color:#fff;overflow:hidden}
-body[data-palette=a]{--ov:31,78,61}
-body[data-palette=b]{--ov:27,54,93}
+body.season .hero{background-color:var(--h2);background-image:radial-gradient(circle at 10% 100%,rgba(var(--glow),.42),transparent 58%),linear-gradient(135deg,var(--h1),var(--h2) 55%,var(--h3))}
+.season-box{margin:-6px 0 22px;padding-left:14px;border-left:2px solid var(--gold)}
+.season-box .sn{display:block;font-size:13px;font-weight:600;letter-spacing:.12em;color:var(--gold)}
+.season-box .sv{font-size:15px;line-height:1.7;margin-top:4px;text-shadow:0 1px 3px #0006}
+.season-box .sr{display:block;font-size:13px;color:var(--gold);margin-top:2px}
 .hero h1,.hero .greet,.hero .church{text-shadow:0 1px 4px #0008}
 .hills{position:absolute;inset:auto 0 0 0;width:100%;height:110px;fill:#fff}
 .hero .in{position:relative;max-width:480px;margin:auto;padding:28px 20px 34px}
@@ -188,6 +201,7 @@ html.xmas .snow{display:block;position:absolute;inset:0;pointer-events:none;opac
 @keyframes snow{to{background-position:30px 390px,75px 380px,100px 460px}}
 @media (prefers-reduced-motion:reduce){html.xmas .snow{animation:none}}
 .xbadge{display:inline-block;margin:0 0 12px;padding:4px 14px;border:1px solid #D4B07A;border-radius:999px;background:rgba(0,0,0,.22);color:#F1DDB0;font-size:15px;font-weight:600;letter-spacing:.2px}
+.xbadge[hidden],.xverse[hidden],.xgreet[hidden]{display:none!important}
 .xbadge i,.xgreet .xt i{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600}
 .xgreet{background:#FFFDF8;border:1.5px solid #D4B07A;box-shadow:inset 0 0 0 4px #FFFDF8,inset 0 0 0 5px rgba(158,36,42,.35);padding:20px;text-align:center}
 .xgreet .xt{color:#9E242A;font-size:19px;margin-bottom:8px}

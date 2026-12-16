@@ -67,12 +67,47 @@ const fixQuick = () => {
   $('#quick').classList.toggle('odd', n % 2 === 1);
 };
 
+
+/* ── 테마: 설정 '색 조합'에 이름(예: 성탄절) 또는 키(xmas)를 넣는다. 주소 끝 ?theme=xmas 로 미리보기 ── */
+const THEMES = {
+  a: { name: '숲' }, b: { name: '바다' }, earth: { name: '흙빛' }, ink: { name: '먹' },
+  advent: { name: '대림절', season: 'ADVENT · 대림절', verse: '일어나라 빛을 발하라 이는 네 빛이 이르렀고 여호와의 영광이 네 위에 임하였음이니라', ref: '이사야 60장 1절' },
+  xmas: { name: '성탄절', season: 'CHRISTMAS · 성탄절', verse: '오늘 다윗의 동네에 너희를 위하여 구주가 나셨으니 곧 그리스도 주시니라', ref: '누가복음 2장 11절' },
+  newyear: { name: '송구영신', season: 'NEW YEAR · 새해', verse: '보라 내가 새 일을 행하리니 이제 나타낼 것이라 너희가 그것을 알지 못하겠느냐', ref: '이사야 43장 19절' },
+  lent: { name: '사순절', season: 'LENT · 사순절', verse: '그가 찔림은 우리의 허물 때문이요 그가 상함은 우리의 죄악 때문이라', ref: '이사야 53장 5절' },
+  easter: { name: '부활절', season: 'EASTER · 부활절', verse: '나는 부활이요 생명이니 나를 믿는 자는 죽어도 살겠고', ref: '요한복음 11장 25절' },
+  pentecost: { name: '성령강림절', season: 'PENTECOST · 성령강림절', verse: '오직 성령이 너희에게 임하시면 너희가 권능을 받고 예루살렘과 온 유대와 사마리아와 땅 끝까지 이르러 내 증인이 되리라', ref: '사도행전 1장 8절' },
+  thanks: { name: '감사절', season: 'THANKSGIVING · 감사절', verse: '여호와께 감사하라 그는 선하시며 그 인자하심이 영원함이로다', ref: '시편 107편 1절' }
+};
+const themeKey = v => {
+  v = String(v || '').trim(); if (v === 'christmas') v = 'xmas';
+  if (THEMES[v]) return v;
+  if (/^2/.test(v)) return 'b';
+  const hit = Object.keys(THEMES).find(k => v && (THEMES[k].name === v || v.indexOf(THEMES[k].name) === 0 || THEMES[k].name.indexOf(v) === 0));
+  return hit || 'a';
+};
+const applyTheme = v => {
+  const k = themeKey(v), t = THEMES[k], x = k === 'xmas';
+  // 성탄은 요청서 #28~#30의 성탄 디자인(html.xmas)을 그대로 쓴다. 바탕 변수는 숲(a) 위에 덮어씀
+  document.body.dataset.palette = x ? 'a' : k;
+  document.documentElement.classList.toggle('xmas', x);
+  document.querySelectorAll('.xbadge, #xgreet, .xverse').forEach(e => { e.hidden = !x; });
+  document.body.classList.toggle('season', !!t.season && !x);
+  const box = $('#season');
+  if (!box) return;
+  box.hidden = !t.season || x;
+  if (t.season) { $('#sName').textContent = t.season; $('#sVerse').textContent = t.verse; $('#sRef').textContent = t.ref; }
+};
+// 우선순위: 주소의 ?theme= (미리보기) → config.js SEASON_THEME='christmas' → 시트 '색 조합'
+const pickTheme = v => new URLSearchParams(location.search).get('theme') || ((window.SEASON_THEME || '').trim() === 'christmas' ? 'xmas' : v);
+applyTheme(pickTheme(''));
+
 /* ── 설정 반영 ── */
 const applySettings = s => {
-  document.body.dataset.palette = String(s.palette).indexOf('2') === 0 ? 'b' : 'a';
+  applyTheme(pickTheme(s.palette));
   const church = s.church || '반둥한인반석교회', denom = s.denom || '대한예수교장로회', name = s.name || '최해성 목사 · 한현아 사모';
   $('#church').textContent = `인도네시아 ${church} · ${denom}`;
-  $('#pname').textContent = name;
+  $('#pname').textContent = name.replace(/ (목사|사모)/g, '\u00A0$1');
   if (s.greeting) $('#greet').textContent = s.greeting;
   $('#sign').textContent = `인도네시아 ${church} (${denom}) · ${name}`;
   if (s.photo) $('#avatar').innerHTML = `<img src="${esc(thumb(s.photo))}" alt="${esc(name)} 사진" onerror="this.src='assets/emblem.png'">`;
