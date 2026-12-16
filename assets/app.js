@@ -260,7 +260,6 @@ const shareKakao = async L => {
   const K = await loadKakao();
   if (!K.isInitialized()) K.init(KKEY);
   const link = {mobileWebUrl: SITE, webUrl: SITE};
-  const give = {mobileWebUrl: SITE + '#support', webUrl: SITE + '#support'};
   const tpl = (CARD.title || '').trim() || '샬롬! 최해성 목사 · 한현아 사모의 [{월} 기도편지]가 도착했습니다.';
   const o = {
     objectType: 'feed',
@@ -272,8 +271,7 @@ const shareKakao = async L => {
       link
     },
     buttons: [
-      {title: '새 소식 보기', link},
-      {title: '후원·동역하기', link: give}
+      {title: '새 소식 보기', link}
     ]
   };
   K.Share.sendDefault(o);
@@ -459,7 +457,7 @@ const start = data => {
   show((h && LETTERS.find(x => x.id === h[1])) || LETTERS[0], false);
   renderArchive();
   if (h) $('#letter').scrollIntoView();
-  if (location.hash === '#support') $('#donate').scrollIntoView();   // 카톡 카드 '후원·동역하기'
+  if (location.hash === '#support') $('#donate').scrollIntoView();   // 후원 안내로 바로 여는 링크(…/#support)
 };
 
 if (PREVIEW) {
