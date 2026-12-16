@@ -113,3 +113,4 @@
 - 2026-12-16: 요청서 #22. 카드 제목 호칭 '최해성 목사 · 한현아 사모'로 통일. ?v=20261216b
 - 2026-12-16: 요청서 #24. 성탄 카드 이미지 교체(kakao-card.jpg, ?v로 캐시 우회: KAKAO_IMG_V). config.js에 KAKAO_TITLE(제목 틀, {월})·KAKAO_ITEMS(월별 소식 줄, 피드 B형 itemContent.items 최대 5). 11월 요약 34자로 교체. PC에서도 카카오 공유 먼저 시도. 카드 하단 앱 이름은 루트 도메인으로 연결 → 별도 저장소 chs820507.github.io(루트 index.html이 /ministry-home/로 이동) 필요. ?v=20261216c
 - 2026-12-16: 루트 저장소 chs820507.github.io 생성(목사님) → index.html(meta refresh + location.replace로 /ministry-home/ 이동) 배포. 카드 하단 '사역홈 >' 404 해결
+- 2026-12-16: 요청서 #26. 피드 B형 소식 줄(KAKAO_ITEMS) 제거 → 피드 A형. KAKAO_TITLE '🎄 Merry Christmas! 최해성 목사 · 한현아 사모입니다', KAKAO_DESC(절기용 고정 본문, 비우면 요약 우선순위로 복귀). ?v=20261216d

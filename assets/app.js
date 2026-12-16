@@ -238,6 +238,8 @@ if (KKEY) loadKakao().catch(() => {});
 
 const monthOf = L => { const m = String(L.id).match(/^\d{4}-(\d{2})/); return m ? Number(m[1]) + '월' : label(L.id); };
 const summaryOf = L => {
+  const fixed = (window.KAKAO_DESC || '').trim();
+  if (fixed) return fixed;
   const map = window.KAKAO_SUMMARY || {};
   const s = (L.summary || map[String(L.id).slice(0, 7)] || '').trim();
   return s || `「${L.title}」 소식을 전합니다. [새 소식 보기]를 누르시면 사진과 기도제목을 보실 수 있습니다.`;
@@ -247,9 +249,7 @@ const shareKakao = async L => {
   if (!K.isInitialized()) K.init(KKEY);
   const link = {mobileWebUrl: SITE, webUrl: SITE};
   const give = {mobileWebUrl: SITE + '#support', webUrl: SITE + '#support'};
-  const ym = String(L.id).slice(0, 7);
   const tpl = (window.KAKAO_TITLE || '').trim() || '샬롬! 최해성 목사 · 한현아 사모의 [{월} 기도편지]가 도착했습니다.';
-  const rows = ((window.KAKAO_ITEMS || {})[ym] || []).slice(0, 5);
   const o = {
     objectType: 'feed',
     content: {
@@ -264,7 +264,6 @@ const shareKakao = async L => {
       {title: '후원·동역하기', link: give}
     ]
   };
-  if (rows.length) o.itemContent = {items: rows.map(([item, itemOp]) => ({item, itemOp}))};
   K.Share.sendDefault(o);
 };
 
