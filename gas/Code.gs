@@ -653,7 +653,7 @@ function share(f) { try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveAp
 
 /* 처음 열 때 한 번에 */
 // 관리 화면 짝 맞춤: Admin.html의 UI_VER와 같아야 한다. 다르면 관리 화면이 '코드 다시 붙여 넣기' 안내를 띄움
-const CODE_VER = '20261216q';
+const CODE_VER = '20261216t';
 function adminInit() {
   must();
   const st = getSettings();
@@ -822,8 +822,9 @@ function cleanLetter(L) {
   const id = String(L.id || '').trim();
   if (!ID_RE.test(id)) throw new Error('편지 달을 2027-01처럼 골라 주세요.');
   if (!String(L.title || '').trim()) throw new Error('제목을 적어 주세요.');
+  const oldId = String(L.oldId || '').trim();
   return {
-    id, title: safe(L.title, 200), body: safe(L.body, 30000), answer: safe(L.answer, 1000),
+    id, oldId: ID_RE.test(oldId) && oldId !== id ? oldId : '', title: safe(L.title, 200), body: safe(L.body, 30000), answer: safe(L.answer, 1000),
     topics: [0, 1, 2, 3, 4].map(n => safe((L.topics || [])[n] || '', 300)),
     photos: (L.photos || []).slice(0, 5).map(String)
   };
@@ -850,9 +851,36 @@ function writeLetter(L, status) {
     lock.releaseLock();
   }
 }
+/* 편지 달 바꾸기: 같은 행의 편지ID만 바꾸고, 그 편지에 딸린 기록도 함께 옮긴다
+   - 구독자 '마지막 발송 편지'(옮기지 않으면 다시 발행할 때 전원에게 메일이 또 나감)
+   - 조회수 속성 v:달, 이어 보내기 대기(PENDING), 드라이브 사진 폴더 이름 */
+function renameLetter(oldId, newId) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const {s, v, I} = table(TAB.let);
+    if (v.some(r => normId(r[I('편지ID')]) === newId)) throw new Error(monthLabel(newId) + ' 편지가 이미 있습니다. 다른 달을 고르거나 그 편지를 먼저 정리해 주세요.');
+    const k = v.findIndex(r => normId(r[I('편지ID')]) === oldId);
+    if (k < 0) throw new Error('원래 편지(' + oldId + ')를 시트에서 찾지 못했습니다.');
+    s.getRange(k + 2, I('편지ID') + 1).setNumberFormat('@').setValue(newId);
+    const sub = table(TAB.sub), c = sub.I('마지막 발송 편지');
+    if (c >= 0) sub.v.forEach((r, n) => { if (normId(r[c]) === oldId) sub.s.getRange(n + 2, c + 1).setNumberFormat('@').setValue(newId); });
+    const p = PropertiesService.getScriptProperties(), views = p.getProperty('v:' + oldId);
+    if (views !== null) { p.setProperty('v:' + newId, views); p.deleteProperty('v:' + oldId); }
+    if (p.getProperty('PENDING') === oldId) p.setProperty('PENDING', newId);
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+  try {
+    const fid = getSettings()['기도편지 폴더 ID'];
+    if (fid) { const it = DriveApp.getFolderById(fid).getFoldersByName(oldId); if (it.hasNext()) it.next().setName(newId); }
+  } catch (e) {}   // 사진은 파일 ID로 연결되어 있어 폴더 이름이 그대로여도 문제없다
+}
 function adminLetterSave(raw) {
   must();
   const L = cleanLetter(raw);
+  if (L.oldId) renameLetter(L.oldId, L.id);
   const old = readLetters().find(x => x.id === L.id);
   writeLetter(L, old && old.status === '발행' ? '발행' : '초안');
   clearCache();
@@ -861,12 +889,19 @@ function adminLetterSave(raw) {
 function adminLetterPublish(raw) {
   must();
   const L = cleanLetter(raw);
+  if (L.oldId) renameLetter(L.oldId, L.id);
   writeLetter(L, '발행');
   clearCache();
   const res = sendLetter(L.id);   // 이미 받은 분께는 다시 보내지 않는다
   return {res, kakao: kakaoText(L.id), letters: adminLetters()};
 }
-function adminSubCount(id) { must(); return activeSubs(String(id || '')); }
+function adminSubCount(id, oldId) {
+  must();
+  id = String(id || ''); oldId = String(oldId || '');
+  if (!oldId || oldId === id) return activeSubs(id);
+  const {v, I} = table(TAB.sub);   // 달을 바꾸는 중이면 예전 달을 받은 분도 '이미 받음'으로 센다
+  return v.filter(r => String(r[I('상태')]) === '구독' && [id, oldId].indexOf(normId(r[I('마지막 발송 편지')])) < 0).length;
+}
 function adminLetterPhoto(id, dataUrl, name) {
   must();
   if (!ID_RE.test(String(id))) throw new Error('편지 달을 먼저 골라 주세요.');

@@ -261,7 +261,7 @@ dialog .bd{padding:18px;max-height:70vh;overflow:auto}
 <script>
 const $ = s => document.querySelector(s);
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const UI_VER = '20261216q';
+const UI_VER = '20261216t';
 const OLD_CODE = '서버 코드(Code.gs)가 관리 화면보다 예전 것입니다.\n① GitHub의 gas/Code.gs 전체를 Apps Script의 Code.gs에 붙여 넣고 저장\n② 배포 → 배포 관리 → 두 배포 모두 연필 → 새 버전 → 배포\n③ 이 화면 새로고침';
 const call = (fn, ...a) => new Promise((ok, no) => {
   const r = google.script.run.withSuccessHandler(ok).withFailureHandler(e => no(e));
@@ -533,7 +533,7 @@ const drawLP = () => {
 };
 const showEdit = on => { $('#lEdit').hidden = !on; $('#lListCard').hidden = on; scrollTo(0, 0); };
 const fillLetter = L => {
-  CUR_ID = L.id || ''; $('#lId').value = L.id ? L.id.slice(0, 7) : ''; $('#lId').disabled = !!L.id;
+  CUR_ID = L.id || ''; $('#lId').value = L.id ? L.id.slice(0, 7) : ''; $('#lId').disabled = false;
   $('#lTitle').value = L.title || ''; $('#ed').innerHTML = fromMark(L.body || '');
   $('#lAns').value = L.answer || '';
   [1,2,3,4,5].forEach(n => $('#lT' + n).value = (L.topics || [])[n - 1] || '');
@@ -543,8 +543,10 @@ const fillLetter = L => {
 const openLetter = async id => { busy(true); try { fillLetter(await call('adminLetter', id)); showEdit(true); } catch (e) { fail(e); } busy(false); };
 $('#lNew').onclick = () => { const d = new Date(); fillLetter({id: '', topics: []}); $('#lId').value = `${d.getFullYear()}-${('0' + (d.getMonth() + 1)).slice(-2)}`; showEdit(true); };
 $('#lBack').onclick = () => showEdit(false);
+// 편지 달: 달을 그대로 두면 원래 ID(예: 2020-01-2처럼 뒤 번호 포함) 유지, 바꾸면 새 달로 옮김(oldId)
+const targetId = () => { const v = $('#lId').value; return CUR_ID && v === CUR_ID.slice(0, 7) ? CUR_ID : v; };
 const collect = () => ({
-  id: CUR_ID || $('#lId').value, title: $('#lTitle').value.trim(), body: toMark($('#ed')), answer: $('#lAns').value.trim(),
+  id: targetId(), oldId: CUR_ID && targetId() !== CUR_ID ? CUR_ID : '', title: $('#lTitle').value.trim(), body: toMark($('#ed')), answer: $('#lAns').value.trim(),
   topics: [1,2,3,4,5].map(n => $('#lT' + n).value.trim()).filter(Boolean), photos: LP
 });
 $('#lPhotoBtn').onclick = () => { if (!$('#lId').value) return alert('편지 달을 먼저 골라 주세요.'); $('#lPhotoFile').click(); };
@@ -555,11 +557,17 @@ $('#lPhotoFile').onchange = async e => {
   try { for (const f of fs) LP.push(await call('adminLetterPhoto', CUR_ID || $('#lId').value, await shrink(f), f.name)); drawLP(); toast('사진을 넣었습니다. [임시 저장]을 눌러 주세요'); }
   catch (er) { fail(er); } busy(false);
 };
-const isNewDup = () => !CUR_ID && LETTERS.some(x => x.id === $('#lId').value) && (alert('그 달에는 이미 편지가 있습니다. 목록에서 그 편지를 열어 고쳐 주세요.'), true);
+const isNewDup = () => {
+  const t = targetId(); if (t === CUR_ID) return false;
+  const o = LETTERS.find(x => x.id === t);
+  if (o) { alert(`${t} 달에는 이미 다른 편지('${o.title}')가 있습니다.\n다른 달을 고르거나, 목록에서 그 편지를 열어 고쳐 주세요.`); return true; }
+  if (CUR_ID && !confirm(`편지 달을 ${CUR_ID} → ${t} 로 바꿉니다.\n사역 홈의 '○월호' 표시와 편지 주소가 함께 바뀝니다. 계속할까요?`)) return true;
+  return false;
+};
 $('#lSave').onclick = async () => {
   if (isNewDup()) return;
   busy(true);
-  try { const c = collect(); LETTERS = await call('adminLetterSave', c); CUR_ID = c.id; drawLetters(); $('#lId').disabled = true; const L = LETTERS.find(x => x.id === CUR_ID); $('#lState').textContent = '상태: ' + (L ? L.status : '초안') + ' · 저장됨'; toast(L && L.status === '발행' ? '저장했습니다. 이미 발행된 편지라 사역 홈에 바로 반영됩니다' : '임시 저장했습니다 (사역 홈에는 아직 안 보입니다)'); if (L && L.status === '발행') pv(PICK_THEME); }
+  try { const c = collect(); LETTERS = await call('adminLetterSave', c); CUR_ID = c.id; drawLetters(); const L = LETTERS.find(x => x.id === CUR_ID); $('#lState').textContent = '상태: ' + (L ? L.status : '초안') + ' · 저장됨'; toast(L && L.status === '발행' ? '저장했습니다. 이미 발행된 편지라 사역 홈에 바로 반영됩니다' : '임시 저장했습니다 (사역 홈에는 아직 안 보입니다)'); if (L && L.status === '발행') pv(PICK_THEME); }
   catch (e) { fail(e); } busy(false);
 };
 const dialog = (t, html) => { $('#dlgT').textContent = t; $('#dlgB').innerHTML = html; $('#dlg').showModal(); };
@@ -582,13 +590,13 @@ $('#lPub').onclick = async () => {
   const L = collect();
   if (!L.title) return alert('제목을 적어 주세요.');
   busy(true);
-  let n = 0; try { n = await call('adminSubCount', L.id); } catch (e) {}
+  let n = 0; try { n = await call('adminSubCount', L.id, L.oldId); } catch (e) {}
   busy(false);
   if (!confirm(`'${L.title}'\n\n사역 홈에 발행하고, 아직 이 편지를 받지 않은 이메일 구독자 ${n}명에게 알림 메일을 보냅니다. 발행할까요?`)) return;
   busy(true);
   try {
     const r = await call('adminLetterPublish', L);
-    LETTERS = r.letters; CUR_ID = L.id; $('#lId').disabled = true; drawLetters(); busy(false); pv(PICK_THEME);
+    LETTERS = r.letters; CUR_ID = L.id; drawLetters(); busy(false); pv(PICK_THEME);
     const s = r.res;
     dialog('발행을 마쳤습니다', `<p>이메일 ${s.sent}명 발송${s.fail ? `, 실패 ${s.fail}명` : ''}${s.left ? `, 남은 ${s.left}명은 내일 오전에 이어 보냅니다` : ''}.</p>
       <p><b>카카오톡 소식방에 올릴 문구</b></p><textarea id="kk" style="height:180px">${esc(r.kakao)}</textarea>
