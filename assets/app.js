@@ -180,7 +180,9 @@ const applySettings = s => {
   [['#acctKr', s.bank, s.account, s.holder], ['#acctId', s.idBank, s.idAccount, s.idHolder]].forEach(([sel, bank, acc, holder]) => {
     if (!acc) return;
     const box = $(sel);
-    box.querySelector('[data-t]').textContent = [bank, acc, holder ? `(예금주 ${holder})` : ''].filter(Boolean).join(' ');
+    // 1줄: 은행 + 계좌번호, 2줄: 예금주. 이름·번호가 중간에서 끊기지 않게 nowrap
+    box.querySelector('[data-t]').innerHTML = `${bank ? esc(bank) + ' ' : ''}<span class="nw">${esc(acc)}</span>`
+      + (holder ? `<span class="hd">예금주 <span class="nw">${esc(holder)}</span></span>` : '');
     box.querySelector('[data-copy]').addEventListener('click', () => copy(String(acc).replace(/\s/g, ''), '계좌번호가 복사되었습니다.'));
     box.hidden = false;
   });

@@ -156,6 +156,8 @@ a.dn{border-color:var(--pri);background:var(--sec)}
 .dn b{font-size:17px;color:var(--pri)}
 .dn small{font-size:14px;color:var(--sub)}
 .acct{font-size:17px;font-weight:600;margin:4px 0 2px}
+.acct .nw{white-space:nowrap}
+.acct .hd{display:block;font-size:15px;font-weight:500;color:var(--sub);margin-top:2px}
 .btn.sm{min-height:44px;margin:6px 0 4px;font-size:15px}
 .btn:disabled{cursor:default}
 .modal{position:fixed;inset:0;z-index:40;background:#0008;display:grid;place-items:center;padding:20px}
