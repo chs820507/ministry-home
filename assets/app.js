@@ -98,8 +98,15 @@ const applyTheme = v => {
   box.hidden = !t.season || x;
   if (t.season) { $('#sName').textContent = t.season; $('#sVerse').textContent = t.verse; $('#sRef').textContent = t.ref; }
 };
-// 우선순위: 주소의 ?theme= (미리보기) → config.js SEASON_THEME='christmas' → 시트 '색 조합'
-const pickTheme = v => new URLSearchParams(location.search).get('theme') || ((window.SEASON_THEME || '').trim() === 'christmas' ? 'xmas' : v);
+// 우선순위: 주소의 ?theme= (미리보기) → 시트 '색 조합'(관리 화면에서 고른 테마) → config.js SEASON_THEME → 숲
+// 시트 값이 비었거나 예전 기본값 '1안'이면 고르지 않은 것으로 본다
+const pickTheme = v => {
+  const q = new URLSearchParams(location.search).get('theme');
+  if (q) return q;
+  v = String(v || '').trim();
+  if (v && v !== '1안') return v;
+  return (window.SEASON_THEME || '').trim() === 'christmas' ? 'xmas' : v;
+};
 applyTheme(pickTheme(''));
 
 /* ── 설정 반영 ── */
@@ -146,8 +153,10 @@ $('#quick').addEventListener('click', e => {
 });
 
 /* ── 편지 표시 ── */
+// 관리 화면 편집기 표시: **굵게**, [c1]~[c4]색 글자[/c] (1 테마색·2 강조색·3 빨강·4 회색)
+const mark = t => esc(t).replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>').replace(/\[c([1-4])\]([\s\S]*?)\[\/c\]/g, '<span class="tc$1">$2</span>').replace(/\n/g, '<br>');
 const renderBody = text => String(text || '').split(/\n{2,}/).map(p => p.trim()).filter(Boolean).map(p =>
-  /^["“]/.test(p) ? `<blockquote>${esc(p).replace(/\n/g, '<br>')}</blockquote>` : `<p>${esc(p).replace(/\n/g, '<br>')}</p>`
+  /^["“]/.test(p) ? `<blockquote>${mark(p)}</blockquote>` : `<p>${mark(p)}</p>`
 ).join('');
 
 let pi = 0, pn = 0;
@@ -279,12 +288,10 @@ const loadKakao = () => kakaoReady || (kakaoReady = new Promise((ok, no) => {
 if (KKEY) loadKakao().catch(() => {});
 
 const monthOf = L => { const m = String(L.id).match(/^\d{4}-(\d{2})/); return m ? Number(m[1]) + '월' : label(L.id); };
-const CARD = (() => {
-  const C = window.KAKAO_CARD || {};
-  return C[(window.SEASON_THEME || '').trim() === 'christmas' ? 'christmas' : 'normal'] || {};
-})();
+const isXmas = () => document.documentElement.classList.contains('xmas');
+const cardOf = () => (window.KAKAO_CARD || {})[isXmas() ? 'christmas' : 'normal'] || {};
 const summaryOf = L => {
-  const xmas = (window.SEASON_THEME || '').trim() === 'christmas';
+  const xmas = isXmas(), CARD = cardOf();
   const map = window.KAKAO_SUMMARY || {};
   const own = (L.summary || map[String(L.id).slice(0, 7)] || '').trim();
   // 성탄: 고정 인사가 우선. 평상시: 그 달 요약 → 평상시 기본 문구 → 제목으로 자동 문구
@@ -292,6 +299,7 @@ const summaryOf = L => {
   return s || `「${L.title}」 소식을 전합니다. [새 소식 보기]를 누르시면 사진과 기도제목을 보실 수 있습니다.`;
 };
 const shareKakao = async L => {
+  const CARD = cardOf();
   const K = await loadKakao();
   if (!K.isInitialized()) K.init(KKEY);
   const link = {mobileWebUrl: SITE, webUrl: SITE};

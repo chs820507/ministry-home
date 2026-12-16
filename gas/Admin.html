@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+:root{--pri:#1F4E3D;--line:#E3DED5;--bg:#F6F4F0;--sub:#5F5B54;--red:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#222;font:16px/1.55 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 18px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;flex:1}
+header a{color:#fff;font-size:15px}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 18px 0;max-width:1400px;margin:auto}
+nav button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 18px;font-size:16px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+.wrap{max-width:1400px;margin:auto;padding:14px 18px 60px;display:flex;gap:20px;align-items:flex-start}
+main{flex:1 1 600px}
+aside{flex:0 0 400px;position:sticky;top:70px}
+aside .ph{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+aside .bar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:14px;color:var(--sub)}
+aside iframe{width:100%;height:calc(100vh - 150px);border:0;display:block}
+@media (max-width:1000px){aside{display:none}}
+section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.card h2{font-size:18px;margin:0 0 12px}
+.help{font-size:14px;color:var(--sub);margin:-4px 0 12px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+label small{font-weight:400;color:var(--sub);margin-left:6px}
+input[type=text],input[type=url],input[type=month],textarea,select{width:100%;font:inherit;padding:11px 12px;border:1px solid #cfc9bf;border-radius:10px;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 180px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 20px;border-radius:10px;border:1px solid var(--pri);background:var(--pri);color:#fff;font:inherit;font-weight:700;cursor:pointer;flex:0 0 auto}
+.btn.ghost{background:#fff;color:var(--pri)}
+.btn.red{background:#fff;border-color:var(--red);color:var(--red)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.save{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 6px;display:flex;gap:10px;flex-wrap:wrap}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.themes button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px;text-align:left;font:inherit;cursor:pointer}
+.themes button i{display:block;height:34px;border-radius:8px;margin-bottom:8px}
+.themes button[aria-pressed=true]{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset}
+.themes button.cur::after{content:"지금 사용 중";display:block;font-size:12px;color:var(--pri);font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.drop{border:2px dashed #b9b2a6;border-radius:14px;padding:26px;text-align:center;color:var(--sub);background:#FBFAF7}
+.drop.over{border-color:var(--pri);background:#EEF4F0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.ph-item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.ph-item img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#eee}
+.ph-item.hid img{opacity:.35}
+.ph-item .ctl{display:flex;flex-wrap:wrap;gap:4px;padding:6px}
+.ph-item .ctl button{flex:1 1 40px;min-height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:13px;cursor:pointer}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:#eee;color:#555;margin-left:6px;font-weight:600}
+.tag.pub{background:#E3F0E8;color:#1F4E3D}
+.vlist .v{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:10px;background:#fff}
+.vlist .v img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none}
+.vlist .v.hid{opacity:.5}
+.vlist .v .t{flex:1;min-width:0}
+.vlist .v .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vlist .v .t span{font-size:14px;color:var(--sub)}
+.vlist .v .ctl{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:180px}
+.llist button{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 4px;font:inherit;cursor:pointer}
+.llist button:hover{background:#FAF8F4}
+.tools{display:flex;gap:6px;flex-wrap:wrap;padding:8px;border:1px solid #cfc9bf;border-bottom:0;border-radius:10px 10px 0 0;background:#FAF8F4}
+.tools button{min-width:44px;min-height:40px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:15px;cursor:pointer}
+.tools .sw{width:22px;height:22px;border-radius:50%;display:inline-block;vertical-align:middle}
+#ed{min-height:320px;border:1px solid #cfc9bf;border-radius:0 0 10px 10px;padding:14px;background:#fff;font-size:17px;line-height:1.8;outline:none}
+#ed:focus{border-color:var(--pri)}
+#emo{display:none;grid-template-columns:repeat(10,1fr);gap:4px;padding:8px;border:1px solid #cfc9bf;border-top:0;background:#fff}
+#emo.on{display:grid}
+#emo button{font-size:22px;border:0;background:none;cursor:pointer;min-height:40px}
+.lp{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lp div{width:110px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.lp img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.lp .ctl{display:flex}.lp .ctl button{flex:1;border:0;border-top:1px solid var(--line);background:#fff;min-height:32px;cursor:pointer}
+dialog{border:0;border-radius:16px;max-width:640px;width:calc(100% - 30px);padding:0}
+dialog .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:700}
+dialog .bd{padding:18px;max-height:70vh;overflow:auto}
+.pv h3{margin:0 0 8px;font-size:20px}
+.pv ol{padding-left:22px}
+.pv .ans{border-left:4px solid #A9592F;padding-left:12px;margin:14px 0}
+.tc1{color:#1F4E3D;font-weight:600}.tc2{color:#A9592F;font-weight:600}.tc3{color:#B3261E;font-weight:600}.tc4{color:#6B6B6B}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;display:none;z-index:20;max-width:90%}
+#busy{position:fixed;inset:0;background:rgba(255,255,255,.6);display:none;align-items:center;justify-content:center;z-index:19;font-size:18px;font-weight:700;color:var(--pri)}
+.prog{font-size:15px;color:var(--pri);font-weight:600;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>사역 홈 관리</h1>
+  <a id="homeLink" href="#" target="_blank" rel="noopener">사역 홈 열기 ↗</a>
+</header>
+<nav role="tablist">
+  <button role="tab" data-t="info" aria-selected="true">기본 정보</button>
+  <button role="tab" data-t="theme">테마</button>
+  <button role="tab" data-t="photo">사진</button>
+  <button role="tab" data-t="video">영상</button>
+  <button role="tab" data-t="letter">기도편지</button>
+</nav>
+<div class="wrap">
+<main>
+
+<!-- 기본 정보 -->
+<section id="s-info" class="on">
+  <div class="card">
+    <h2>소개</h2>
+    <div class="row" style="align-items:flex-end">
+      <div style="flex:0 0 96px"><img id="pfImg" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;background:#eee;border:1px solid var(--line)"></div>
+      <div><label for="pfFile">프로필 사진 <small>바꾸려면 사진을 고르세요</small></label><input type="file" id="pfFile" accept="image/*"></div>
+    </div>
+    <label for="f-이름">이름</label><input type="text" id="f-이름">
+    <div class="row">
+      <div><label for="f-교회명">교회 이름</label><input type="text" id="f-교회명"></div>
+      <div><label for="f-교단">교단</label><input type="text" id="f-교단"></div>
+    </div>
+    <label for="f-인사말">인사말 <small>첫 화면 사진 아래 글</small></label><textarea id="f-인사말"></textarea>
+  </div>
+  <div class="card">
+    <h2>바로가기 링크</h2>
+    <p class="help">주소 전체(https://…)를 붙여 넣으세요. 비우면 그 칸이 사역 홈에서 숨겨집니다.</p>
+    <label for="f-유튜브">유튜브 설교</label><input type="url" id="f-유튜브">
+    <label for="f-인스타그램">인스타그램</label><input type="url" id="f-인스타그램">
+    <label for="f-카카오톡 소식방">카카오톡 소식방</label><input type="url" id="f-카카오톡 소식방">
+    <label for="f-블로그">블로그</label><input type="url" id="f-블로그">
+    <label for="f-미션펀드">미션펀드 후원 페이지</label><input type="url" id="f-미션펀드">
+  </div>
+  <div class="card">
+    <h2>후원 안내</h2>
+    <label for="f-후원 안내 문구">후원 안내 문구</label><textarea id="f-후원 안내 문구"></textarea>
+    <p class="help" style="margin-top:12px">계좌번호를 비우면 그 계좌는 숨겨집니다.</p>
+    <div class="row">
+      <div><label for="f-은행">한국 은행</label><input type="text" id="f-은행"></div>
+      <div><label for="f-계좌번호">계좌번호</label><input type="text" id="f-계좌번호"></div>
+      <div><label for="f-예금주">예금주</label><input type="text" id="f-예금주"></div>
+    </div>
+    <div class="row">
+      <div><label for="f-인니 은행">인니 은행</label><input type="text" id="f-인니 은행"></div>
+      <div><label for="f-인니 계좌번호">인니 계좌번호</label><input type="text" id="f-인니 계좌번호"></div>
+      <div><label for="f-인니 예금주">인니 예금주</label><input type="text" id="f-인니 예금주"></div>
+    </div>
+  </div>
+  <div class="save"><button class="btn" id="infoSave">저장하고 사역 홈에 반영</button></div>
+</section>
+
+<!-- 테마 -->
+<section id="s-theme">
+  <div class="card">
+    <h2>테마 고르기</h2>
+    <p class="help">누르면 오른쪽에 미리 보입니다(아직 바뀌지 않음). 마음에 들면 아래 [이 테마로 바꾸기]를 누르세요.</p>
+    <h3 style="font-size:16px;margin:6px 0 8px">평상시</h3><div class="themes" id="th1"></div>
+    <h3 style="font-size:16px;margin:18px 0 8px">절기</h3><div class="themes" id="th2"></div>
+    <div class="save"><button class="btn" id="themeSave" disabled>이 테마로 바꾸기</button><a class="btn ghost" id="themeOpen" href="#" target="_blank" rel="noopener">휴대폰 크기로 크게 보기 ↗</a></div>
+  </div>
+</section>
+
+<!-- 사진 -->
+<section id="s-photo">
+  <div class="card">
+    <h2>어디에 올릴까요?</h2>
+    <label>분류</label><div class="chips" id="catChips"></div>
+    <div class="row" style="margin-top:8px"><input type="text" id="newCat" placeholder="새 분류 이름 (예: 어린이 사역)"><button class="btn ghost sm" id="newCatBtn">새 분류 만들기</button></div>
+    <label>앨범 <small>앨범 없이 분류에 바로 올려도 됩니다</small></label><div class="chips" id="albChips"></div>
+    <div class="row" style="margin-top:8px"><input type="text" id="newAlb" placeholder="새 앨범 이름 (예: 2027-01 성탄 행사)"><button class="btn ghost sm" id="newAlbBtn">새 앨범 만들기</button></div>
+  </div>
+  <div class="card">
+    <h2>사진 올리기</h2>
+    <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start;background:#FFF6E5;border-radius:10px;padding:12px">
+      <input type="checkbox" id="consent" style="width:22px;height:22px;flex:none;margin-top:2px">
+      <span><b>얼굴 공개 확인:</b> 사진 속 현지 성도·어린이의 얼굴이 알아볼 수 있게 나오는 경우, 본인(어린이는 보호자)의 공개 동의를 받았거나 얼굴이 드러나지 않는 사진입니다. 올린 사진은 누구나 볼 수 있습니다.</span>
+    </label>
+    <div class="drop" id="drop" style="margin-top:12px">
+      사진을 여기로 끌어다 놓거나<br><button class="btn" id="pick" style="margin-top:10px">사진 고르기 (여러 장 가능)</button>
+      <input type="file" id="files" accept="image/*" multiple hidden>
+    </div>
+    <div class="prog" id="prog"></div>
+  </div>
+  <div class="card">
+    <h2 id="phTitle">사진</h2>
+    <p class="help">↑ ↓ 로 순서를 바꿉니다. '숨기기'한 사진은 사역 홈에 안 보이고, '삭제'는 드라이브 휴지통으로 갑니다(30일 안에 되살릴 수 있음).</p>
+    <div class="grid" id="phGrid"></div>
+  </div>
+</section>
+
+<!-- 영상 -->
+<section id="s-video">
+  <div class="card">
+    <h2>영상 추가</h2>
+    <p class="help">유튜브에 올린 영상(일반·쇼츠)의 [공유 → 링크 복사] 주소를 붙여 넣으세요.</p>
+    <div class="row"><input type="url" id="vUrl" placeholder="https://youtu.be/…"><button class="btn sm" id="vFetch">불러오기</button></div>
+    <div id="vNew" hidden style="margin-top:14px">
+      <div class="row" style="align-items:flex-start"><img id="vThumb" alt="" style="flex:0 0 200px;width:200px;aspect-ratio:16/9;object-fit:cover;border-radius:10px">
+        <div><label for="vTitle" style="margin-top:0">제목</label><input type="text" id="vTitle">
+          <label for="vCat">분류</label><input type="text" id="vCat" list="vCats" placeholder="예: 주일 설교"><datalist id="vCats"></datalist></div></div>
+      <label for="vDesc">설명 <small>선택</small></label><input type="text" id="vDesc">
+      <div class="save"><button class="btn" id="vAdd">영상 추가</button></div>
+    </div>
+  </div>
+  <div class="card"><h2>영상 목록</h2><p class="help">바꾸면 바로 저장됩니다.</p><div class="vlist" id="vList"></div></div>
+</section>
+
+<!-- 기도편지 -->
+<section id="s-letter">
+  <div class="card" id="lListCard">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0;flex:0 1 auto">기도편지</h2><button class="btn" id="lNew" style="flex:0 0 auto">새 편지 쓰기</button></div>
+    <div class="llist" id="lList" style="margin-top:10px"></div>
+  </div>
+  <div id="lEdit" hidden>
+    <div class="card">
+      <div class="row"><button class="btn ghost sm" id="lBack" style="flex:0 0 auto">← 목록으로</button><span id="lState" style="color:var(--sub)"></span></div>
+      <div class="row">
+        <div style="flex:0 1 220px"><label for="lId">편지 달</label><input type="month" id="lId"></div>
+        <div><label for="lTitle">제목</label><input type="text" id="lTitle"></div>
+      </div>
+      <label>본문 <small>문단을 나누려면 Enter를 두 번 누르세요</small></label>
+      <div class="tools" id="tools">
+        <button type="button" data-cmd="bold" aria-label="굵게"><b>굵게</b></button>
+        <button type="button" data-c="1" aria-label="테마색"><span class="sw" style="background:#1F4E3D"></span></button>
+        <button type="button" data-c="2" aria-label="강조색"><span class="sw" style="background:#A9592F"></span></button>
+        <button type="button" data-c="3" aria-label="빨강"><span class="sw" style="background:#B3261E"></span></button>
+        <button type="button" data-c="4" aria-label="회색"><span class="sw" style="background:#6B6B6B"></span></button>
+        <button type="button" data-c="0" aria-label="기본 글자색">기본색</button>
+        <button type="button" id="emoBtn" aria-label="이모티콘">😊 이모티콘</button>
+      </div>
+      <div id="emo"></div>
+      <div id="ed" contenteditable="true"></div>
+      <label for="lAns">지난달 응답 소식 <small>한두 문장, 없으면 비워 두세요</small></label><textarea id="lAns" style="min-height:60px"></textarea>
+      <label>이번 달 기도제목 <small>최대 5개</small></label>
+      <div id="lTopics"></div>
+      <label>편지 사진 <small>최대 5장, 편지 맨 위에 넘겨 보기로 나옵니다</small></label>
+      <button class="btn ghost sm" id="lPhotoBtn">사진 추가</button><input type="file" id="lPhotoFile" accept="image/*" multiple hidden>
+      <div class="lp" id="lPhotos"></div>
+    </div>
+    <div class="save">
+      <button class="btn ghost" id="lSave">임시 저장</button>
+      <button class="btn ghost" id="pvHome">사역 홈 미리보기</button>
+      <button class="btn ghost" id="pvMail">이메일 미리보기</button>
+      <button class="btn" id="lPub">발행하기</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<aside><div class="ph"><div class="bar"><span id="pvName">사역 홈 미리보기</span><button class="btn ghost sm" id="pvReload">새로고침</button></div><iframe id="pv" title="사역 홈 미리보기"></iframe></div></aside>
+</div>
+
+<dialog id="dlg"><div class="hd"><span id="dlgT"></span><button class="btn ghost sm" onclick="dlg.close()">닫기</button></div><div class="bd" id="dlgB"></div></dialog>
+<div id="busy">잠시만 기다려 주세요…</div>
+<div id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const call = (fn, ...a) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(e => no(e))[fn](...a));
+const toast = m => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.k); toast.k = setTimeout(() => t.style.display = 'none', 3200); };
+const busy = on => $('#busy').style.display = on ? 'flex' : 'none';
+const fail = e => { busy(false); alert((e && e.message) || String(e)); };
+const thumb = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w || 400}`;
+let HOME = '', CUR_THEME = '';
+
+/* 미리보기 */
+const pv = theme => { $('#pv').src = HOME + '?' + (theme ? 'theme=' + theme + '&' : '') + 't=' + Date.now(); };
+$('#pvReload').onclick = () => pv(PICK_THEME);
+
+/* 탭 */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 's-' + b.dataset.t));
+  if (b.dataset.t === 'photo' && !GAL) loadGallery();
+  if (b.dataset.t === 'video' && !VIDS) loadVideos();
+  scrollTo(0, 0);
+});
+
+/* 사진 줄이기: 긴 변 1600px JPEG */
+const shrink = (file, max = 1600) => new Promise((ok, no) => {
+  const fr = new FileReader();
+  fr.onerror = () => no(new Error('사진을 읽지 못했습니다: ' + file.name));
+  fr.onload = () => {
+    const im = new Image();
+    im.onerror = () => no(new Error('이 형식의 사진은 열 수 없습니다: ' + file.name));
+    im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.width, im.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(im, 0, 0, c.width, c.height);
+      ok(c.toDataURL('image/jpeg', 0.85));
+    };
+    im.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+});
+
+/* ── 기본 정보 ── */
+let SET = {};
+const fillInfo = () => {
+  Object.keys(SET).forEach(k => { const el = document.getElementById('f-' + k); if (el) el.value = SET[k]; });
+  $('#pfImg').src = SET['프로필 사진 ID'] ? thumb(SET['프로필 사진 ID'], 200) : HOME + 'assets/emblem.png';
+};
+$('#pfFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  busy(true);
+  try { const id = await call('adminUploadProfile', await shrink(f, 800)); SET['프로필 사진 ID'] = id; fillInfo(); toast('프로필 사진을 바꿨습니다'); pv(PICK_THEME); }
+  catch (er) { fail(er); } busy(false); e.target.value = '';
+};
+$('#infoSave').onclick = async () => {
+  const o = {};
+  Object.keys(SET).forEach(k => { const el = document.getElementById('f-' + k); if (el) o[k] = el.value.trim(); });
+  busy(true);
+  try { await call('adminSaveSettings', o); Object.assign(SET, o); toast('저장했습니다. 사역 홈에 바로 반영됩니다'); pv(PICK_THEME); }
+  catch (e) { fail(e); } busy(false);
+};
+
+/* ── 테마 ── */
+const THEMES = [
+  ['a','숲','#1F4E3D',1],['b','바다','#1B365D',1],['earth','흙빛','#5C4630',1],['ink','먹','#23272B',1],
+  ['advent','대림절','#4B2E6B',2],['xmas','성탄절','#8E1A2A',2],['newyear','송구영신','#0B2740',2],['lent','사순절','#4A3F55',2],
+  ['easter','부활절','#24506B',2],['pentecost','성령강림절','#A02F14',2],['thanks','감사절','#6B4E1E',2]];
+let PICK_THEME = '';
+const curKey = v => { v = String(v || '').trim(); const t = THEMES.find(x => x[0] === v || x[1] === v || (v && x[1].indexOf(v) === 0)); return t ? t[0] : (/^2/.test(v) ? 'b' : ''); };
+const drawThemes = () => {
+  ['th1','th2'].forEach((id, i) => $('#' + id).innerHTML = THEMES.filter(t => t[3] === i + 1).map(t =>
+    `<button data-k="${t[0]}" aria-pressed="${t[0] === PICK_THEME}" class="${t[0] === CUR_THEME ? 'cur' : ''}"><i style="background:${t[2]}"></i>${t[1]}</button>`).join(''));
+  document.querySelectorAll('.themes button').forEach(b => b.onclick = () => {
+    PICK_THEME = b.dataset.k; drawThemes(); pv(PICK_THEME);
+    $('#themeSave').disabled = PICK_THEME === CUR_THEME;
+    $('#themeOpen').href = HOME + '?theme=' + PICK_THEME;
+    $('#pvName').textContent = '미리보기: ' + THEMES.find(t => t[0] === PICK_THEME)[1];
+  });
+};
+$('#themeSave').onclick = async () => {
+  const t = THEMES.find(x => x[0] === PICK_THEME); if (!t) return;
+  busy(true);
+  try { await call('adminSetTheme', t[1]); CUR_THEME = t[0]; SET['색 조합'] = t[1]; drawThemes(); $('#themeSave').disabled = true; toast(`'${t[1]}' 테마로 바꿨습니다`); }
+  catch (e) { fail(e); } busy(false);
+};
+
+/* ── 사진 ── */
+let GAL = null, CAT = null, ALB = null;
+const folderNow = () => ALB || CAT;
+const loadGallery = async () => {
+  busy(true);
+  try { GAL = await call('adminGallery'); if (!CAT) CAT = GAL[0]; else CAT = GAL.find(c => c.id === CAT.id) || GAL[0]; if (ALB) ALB = CAT.albums.find(a => a.id === ALB.id) || null; drawGallery(); }
+  catch (e) { fail(e); } busy(false);
+};
+const drawGallery = () => {
+  $('#catChips').innerHTML = GAL.map(c => `<button data-id="${c.id}" aria-pressed="${c === CAT}">${esc(c.name)}</button>`).join('');
+  $('#catChips').querySelectorAll('button').forEach(b => b.onclick = () => { CAT = GAL.find(c => c.id === b.dataset.id); ALB = null; drawGallery(); });
+  const root = CAT === GAL[0];
+  $('#albChips').innerHTML = root ? '<span class="help">이 분류에는 앨범을 만들지 않습니다. 위에서 다른 분류를 고르거나 새 분류를 만드세요.</span>'
+    : `<button data-id="" aria-pressed="${!ALB}">앨범 없이</button>` + CAT.albums.map(a => `<button data-id="${a.id}" aria-pressed="${a === ALB}">${esc(a.name)}</button>`).join('');
+  $('#albChips').querySelectorAll('button').forEach(b => b.onclick = () => { ALB = CAT.albums.find(a => a.id === b.dataset.id) || null; drawGallery(); });
+  $('#newAlb').disabled = $('#newAlbBtn').disabled = root;
+  const F = folderNow();
+  $('#phTitle').textContent = `사진 — ${CAT.name}${ALB ? ' › ' + ALB.name : ''} (${F.photos.length}장)`;
+  $('#phGrid').innerHTML = F.photos.map((p, i) => `<div class="ph-item ${p.hidden ? 'hid' : ''}"><img loading="lazy" src="${thumb(p.id, 300)}" alt="">
+    <div class="ctl"><button data-a="up" data-i="${i}" aria-label="앞으로">↑</button><button data-a="down" data-i="${i}" aria-label="뒤로">↓</button>
+    <button data-a="hide" data-i="${i}">${p.hidden ? '보이기' : '숨기기'}</button><button data-a="del" data-i="${i}" style="color:var(--red)">삭제</button></div></div>`).join('') || '<p class="help">아직 사진이 없습니다.</p>';
+  $('#phGrid').querySelectorAll('button').forEach(b => b.onclick = () => photoAct(b.dataset.a, Number(b.dataset.i)));
+};
+const refreshSite = async () => { try { await call('adminRefreshGallery'); pv(PICK_THEME); } catch (e) { fail(e); } };
+const photoAct = async (a, i) => {
+  const P = folderNow().photos, p = P[i];
+  busy(true);
+  try {
+    if (a === 'up' || a === 'down') {
+      const j = a === 'up' ? i - 1 : i + 1; if (j < 0 || j >= P.length) { busy(false); return; }
+      [P[i], P[j]] = [P[j], P[i]];
+      await call('adminPhotoOrder', P.map(x => x.id));
+    } else if (a === 'hide') { await call('adminPhotoHide', p.id, !p.hidden); p.hidden = !p.hidden; }
+    else if (a === 'del') { if (!confirm('이 사진을 삭제할까요? (드라이브 휴지통으로 갑니다)')) { busy(false); return; } await call('adminPhotoDelete', p.id); P.splice(i, 1); }
+    await refreshSite(); drawGallery(); toast('반영했습니다');
+  } catch (e) { fail(e); } busy(false);
+};
+const newFolder = async (parent, inp, isCat) => {
+  const n = inp.value.trim(); if (!n) return toast('이름을 적어 주세요');
+  busy(true);
+  try { const id = await call('adminNewFolder', parent.id, n); inp.value = ''; await loadGallery(); if (isCat) { CAT = GAL.find(c => c.id === id); ALB = null; } else { ALB = CAT.albums.find(a => a.id === id); } drawGallery(); toast('만들었습니다'); }
+  catch (e) { fail(e); } busy(false);
+};
+$('#newCatBtn').onclick = () => newFolder(GAL[0], $('#newCat'), true);
+$('#newAlbBtn').onclick = () => newFolder(CAT, $('#newAlb'), false);
+const upload = async files => {
+  files = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|webp)$/i.test(f.name));
+  if (!files.length) return;
+  if (!$('#consent').checked) { alert('먼저 "얼굴 공개 확인"에 체크해 주세요.'); return; }
+  const F = folderNow();
+  let n = 0;
+  for (const f of files) {
+    $('#prog').textContent = `올리는 중… ${n + 1} / ${files.length}`;
+    try { const p = await call('adminUploadPhoto', F.id, await shrink(f), f.name); F.photos.push(p); n++; drawGallery(); }
+    catch (e) { alert((e && e.message) || e); }
+  }
+  $('#prog').textContent = `${n}장을 올렸습니다. 사역 홈에 반영하는 중…`;
+  await refreshSite();
+  $('#prog').textContent = `${n}장을 올렸습니다.`;
+};
+$('#pick').onclick = () => $('#files').click();
+$('#files').onchange = e => { upload(e.target.files); e.target.value = ''; };
+const drop = $('#drop');
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => upload(e.dataTransfer.files));
+
+/* ── 영상 ── */
+let VIDS = null, VNEW = null;
+const ytid = u => (String(u).match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/) || [])[1] || '';
+const loadVideos = async () => { busy(true); try { VIDS = await call('adminVideos'); drawVideos(); } catch (e) { fail(e); } busy(false); };
+const drawVideos = () => {
+  $('#vCats').innerHTML = [...new Set(VIDS.map(v => v.cat).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
+  $('#vList').innerHTML = VIDS.map((v, i) => `<div class="v ${v.show ? '' : 'hid'}"><img src="https://i.ytimg.com/vi/${ytid(v.url)}/mqdefault.jpg" alt="">
+    <div class="t"><b>${esc(v.title || '(제목 없음)')}</b><span>${esc(v.cat || '분류 없음')}${/\/shorts\//.test(v.url) ? ' · 쇼츠' : ''}${v.show ? '' : ' · 숨김'}</span></div>
+    <div class="ctl"><button class="btn ghost sm" data-a="up" data-i="${i}" aria-label="위로">↑</button><button class="btn ghost sm" data-a="down" data-i="${i}" aria-label="아래로">↓</button>
+    <button class="btn ghost sm" data-a="hide" data-i="${i}">${v.show ? '숨기기' : '보이기'}</button><button class="btn red sm" data-a="del" data-i="${i}">삭제</button></div></div>`).join('') || '<p class="help">아직 영상이 없습니다.</p>';
+  $('#vList').querySelectorAll('button').forEach(b => b.onclick = () => vidAct(b.dataset.a, Number(b.dataset.i)));
+};
+const saveVideos = async msg => { busy(true); try { await call('adminVideoSave', VIDS); drawVideos(); toast(msg || '저장했습니다'); pv(PICK_THEME); } catch (e) { fail(e); } busy(false); };
+const vidAct = (a, i) => {
+  if (a === 'up' || a === 'down') { const j = a === 'up' ? i - 1 : i + 1; if (j < 0 || j >= VIDS.length) return; [VIDS[i], VIDS[j]] = [VIDS[j], VIDS[i]]; }
+  else if (a === 'hide') VIDS[i].show = !VIDS[i].show;
+  else if (a === 'del') { if (!confirm('이 영상을 목록에서 뺄까요? (유튜브 영상은 그대로 있습니다)')) return; VIDS.splice(i, 1); }
+  saveVideos();
+};
+$('#vFetch').onclick = async () => {
+  const u = $('#vUrl').value.trim(); if (!u) return;
+  busy(true);
+  try { VNEW = await call('adminVideoInfo', u); VNEW.url = u; $('#vThumb').src = `https://i.ytimg.com/vi/${VNEW.id}/mqdefault.jpg`; $('#vTitle').value = VNEW.title; $('#vNew').hidden = false; }
+  catch (e) { fail(e); } busy(false);
+};
+$('#vAdd').onclick = () => {
+  if (!VNEW) return;
+  VIDS.unshift({title: $('#vTitle').value.trim(), url: VNEW.url, cat: $('#vCat').value.trim(), desc: $('#vDesc').value.trim(), show: true});
+  VNEW = null; $('#vNew').hidden = true; $('#vUrl').value = ''; $('#vDesc').value = '';
+  saveVideos('영상을 추가했습니다');
+};
+
+/* ── 기도편지 ── */
+let LETTERS = [], LP = [], CUR_ID = '';
+const COLORS = {1: '#1f4e3d', 2: '#a9592f', 3: '#b3261e', 4: '#6b6b6b'};
+const EMOJI = ['🙏','✝️','🕊️','🌿','❤️','😊','🙌','✨','🌱','📖','⛪','🎄','🌸','☀️','🌙','💐','🤝','👨‍👩‍👧','🎉','🇮🇩'];
+const drawLetters = () => {
+  $('#lList').innerHTML = LETTERS.map(l => `<button data-id="${esc(l.id)}"><span>${esc(l.id)} · ${esc(l.title)}</span><span class="tag ${l.status === '발행' ? 'pub' : ''}">${esc(l.status)}</span></button>`).join('') || '<p class="help">아직 편지가 없습니다.</p>';
+  $('#lList').querySelectorAll('button').forEach(b => b.onclick = () => openLetter(b.dataset.id));
+};
+$('#lTopics').innerHTML = [1,2,3,4,5].map(n => `<input type="text" id="lT${n}" placeholder="기도제목 ${n}" style="margin-bottom:8px">`).join('');
+$('#emo').innerHTML = EMOJI.map(e => `<button type="button">${e}</button>`).join('');
+$('#emoBtn').onclick = () => $('#emo').classList.toggle('on');
+$('#emo').querySelectorAll('button').forEach(b => b.onmousedown = e => { e.preventDefault(); $('#ed').focus(); document.execCommand('insertText', false, b.textContent); });
+$('#tools').querySelectorAll('[data-cmd],[data-c]').forEach(b => b.onmousedown = e => {
+  e.preventDefault(); $('#ed').focus();
+  document.execCommand('styleWithCSS', false, false);
+  if (b.dataset.cmd) document.execCommand('bold');
+  else if (b.dataset.c === '0') document.execCommand('foreColor', false, '#222222');
+  else document.execCommand('foreColor', false, COLORS[b.dataset.c]);
+});
+$('#ed').addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text')); });
+
+// 편집기 ↔ 저장 형식(**굵게**, [c1]색[/c], 빈 줄 = 문단)
+const hex = c => { const m = String(c || '').match(/\d+/g); return c && c[0] === '#' ? c.toLowerCase() : m ? '#' + m.slice(0, 3).map(x => ('0' + Number(x).toString(16)).slice(-2)).join('') : ''; };
+const toMark = root => {
+  let out = '';
+  const walk = (n, inB) => {
+    if (n.nodeType === 3) { out += n.nodeValue.replace(/ /g, ' '); return; }
+    if (n.nodeType !== 1) return;
+    const tag = n.tagName;
+    if (tag === 'BR') { out += '\n'; return; }
+    const block = /^(DIV|P)$/.test(tag);
+    if (block && out && !out.endsWith('\n')) out += '\n';
+    const bold = !inB && (tag === 'B' || tag === 'STRONG' || /bold|[6-9]00/.test(n.style.fontWeight || ''));
+    const col = hex(n.getAttribute('color') || n.style.color);
+    const cn = Object.keys(COLORS).find(k => COLORS[k] === col);
+    let pre = '', post = '';
+    if (cn) { pre += `[c${cn}]`; post = '[/c]' + post; }
+    if (bold) { pre += '**'; post = '**' + post; }
+    out += pre;
+    n.childNodes.forEach(c => walk(c, inB || bold));
+    out += post;
+    if (block && !out.endsWith('\n')) out += '\n';
+  };
+  root.childNodes.forEach(c => walk(c, false));
+  return out.replace(/\*\*\*\*/g, '').replace(/\[c\d\]\[\/c\]/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+};
+const markHtml = t => esc(t).replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>').replace(/\[c([1-4])\]([\s\S]*?)\[\/c\]/g, (m, n, x) => `<font color="${COLORS[n]}">${x}</font>`);
+const fromMark = t => String(t || '').split('\n').map(l => `<div>${l ? markHtml(l) : '<br>'}</div>`).join('');
+const viewMark = t => esc(t).replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>').replace(/\[c([1-4])\]([\s\S]*?)\[\/c\]/g, '<span class="tc$1">$2</span>').replace(/\n/g, '<br>');
+
+const drawLP = () => {
+  $('#lPhotos').innerHTML = LP.map((id, i) => `<div><img src="${thumb(id, 300)}" alt=""><div class="ctl"><button data-i="${i}" data-a="l" aria-label="앞으로">←</button><button data-i="${i}" data-a="x" aria-label="빼기">✕</button></div></div>`).join('');
+  $('#lPhotos').querySelectorAll('button').forEach(b => b.onclick = () => { const i = Number(b.dataset.i); if (b.dataset.a === 'x') LP.splice(i, 1); else if (i > 0) [LP[i - 1], LP[i]] = [LP[i], LP[i - 1]]; drawLP(); });
+};
+const showEdit = on => { $('#lEdit').hidden = !on; $('#lListCard').hidden = on; scrollTo(0, 0); };
+const fillLetter = L => {
+  CUR_ID = L.id || ''; $('#lId').value = L.id ? L.id.slice(0, 7) : ''; $('#lId').disabled = !!L.id;
+  $('#lTitle').value = L.title || ''; $('#ed').innerHTML = fromMark(L.body || '');
+  $('#lAns').value = L.answer || '';
+  [1,2,3,4,5].forEach(n => $('#lT' + n).value = (L.topics || [])[n - 1] || '');
+  LP = (L.photos || []).slice(); drawLP();
+  $('#lState').textContent = L.status ? `상태: ${L.status}` : '새 편지';
+};
+const openLetter = async id => { busy(true); try { fillLetter(await call('adminLetter', id)); showEdit(true); } catch (e) { fail(e); } busy(false); };
+$('#lNew').onclick = () => { const d = new Date(); fillLetter({id: '', topics: []}); $('#lId').value = `${d.getFullYear()}-${('0' + (d.getMonth() + 1)).slice(-2)}`; showEdit(true); };
+$('#lBack').onclick = () => showEdit(false);
+const collect = () => ({
+  id: CUR_ID || $('#lId').value, title: $('#lTitle').value.trim(), body: toMark($('#ed')), answer: $('#lAns').value.trim(),
+  topics: [1,2,3,4,5].map(n => $('#lT' + n).value.trim()).filter(Boolean), photos: LP
+});
+$('#lPhotoBtn').onclick = () => { if (!$('#lId').value) return alert('편지 달을 먼저 골라 주세요.'); $('#lPhotoFile').click(); };
+$('#lPhotoFile').onchange = async e => {
+  const fs = [...e.target.files].slice(0, 5 - LP.length); e.target.value = '';
+  if (!fs.length) return toast('사진은 5장까지입니다');
+  busy(true);
+  try { for (const f of fs) LP.push(await call('adminLetterPhoto', CUR_ID || $('#lId').value, await shrink(f), f.name)); drawLP(); toast('사진을 넣었습니다. [임시 저장]을 눌러 주세요'); }
+  catch (er) { fail(er); } busy(false);
+};
+const isNewDup = () => !CUR_ID && LETTERS.some(x => x.id === $('#lId').value) && (alert('그 달에는 이미 편지가 있습니다. 목록에서 그 편지를 열어 고쳐 주세요.'), true);
+$('#lSave').onclick = async () => {
+  if (isNewDup()) return;
+  busy(true);
+  try { const c = collect(); LETTERS = await call('adminLetterSave', c); CUR_ID = c.id; drawLetters(); $('#lId').disabled = true; const L = LETTERS.find(x => x.id === CUR_ID); $('#lState').textContent = '상태: ' + (L ? L.status : '초안') + ' · 저장됨'; toast(L && L.status === '발행' ? '저장했습니다. 이미 발행된 편지라 사역 홈에 바로 반영됩니다' : '임시 저장했습니다 (사역 홈에는 아직 안 보입니다)'); if (L && L.status === '발행') pv(PICK_THEME); }
+  catch (e) { fail(e); } busy(false);
+};
+const dialog = (t, html) => { $('#dlgT').textContent = t; $('#dlgB').innerHTML = html; $('#dlg').showModal(); };
+$('#pvHome').onclick = () => {
+  const L = collect();
+  const paras = L.body.split(/\n{2,}/).filter(Boolean).map(p => `<p>${viewMark(p)}</p>`).join('');
+  dialog('사역 홈 미리보기', `<div class="pv">${LP.length ? `<img src="${thumb(LP[0], 600)}" style="width:100%;border-radius:12px" alt="">` : ''}
+    <h3>${esc(L.title)}</h3>${L.topics.length ? `<b>함께 기도해 주세요</b><ol>${L.topics.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}
+    ${L.answer ? `<div class="ans"><b>지난달 응답 소식</b><br>${esc(L.answer)}</div>` : ''}${paras}</div>`);
+};
+$('#pvMail').onclick = async () => {
+  busy(true);
+  try { const h = await call('adminMailPreview', collect()); busy(false);
+    dialog('이메일 미리보기 (구독자가 받는 메일)', '<p class="help">메일에는 제목과 [기도편지 읽기] 단추가 가고, 본문은 사역 홈에서 읽습니다.</p><iframe id="mailF" style="width:100%;height:440px;border:1px solid #ddd;border-radius:10px"></iframe>');
+    $('#mailF').srcdoc = h; }
+  catch (e) { fail(e); }
+};
+$('#lPub').onclick = async () => {
+  if (isNewDup()) return;
+  const L = collect();
+  if (!L.title) return alert('제목을 적어 주세요.');
+  busy(true);
+  let n = 0; try { n = await call('adminSubCount', L.id); } catch (e) {}
+  busy(false);
+  if (!confirm(`'${L.title}'\n\n사역 홈에 발행하고, 아직 이 편지를 받지 않은 이메일 구독자 ${n}명에게 알림 메일을 보냅니다. 발행할까요?`)) return;
+  busy(true);
+  try {
+    const r = await call('adminLetterPublish', L);
+    LETTERS = r.letters; CUR_ID = L.id; $('#lId').disabled = true; drawLetters(); busy(false); pv(PICK_THEME);
+    const s = r.res;
+    dialog('발행을 마쳤습니다', `<p>이메일 ${s.sent}명 발송${s.fail ? `, 실패 ${s.fail}명` : ''}${s.left ? `, 남은 ${s.left}명은 내일 오전에 이어 보냅니다` : ''}.</p>
+      <p><b>카카오톡 소식방에 올릴 문구</b></p><textarea id="kk" style="height:180px">${esc(r.kakao)}</textarea>
+      <p><button class="btn" onclick="const t=document.getElementById('kk');t.select();document.execCommand('copy');this.textContent='복사했습니다'">문구 복사</button></p>`);
+    $('#lState').textContent = '상태: 발행';
+  } catch (e) { fail(e); }
+};
+
+/* 시작 */
+(async () => {
+  busy(true);
+  try {
+    const d = await call('adminInit');
+    HOME = d.home.replace(/\/?$/, '/');
+    $('#homeLink').href = HOME;
+    d.settings.forEach(([k, v]) => SET[k] = v);
+    fillInfo();
+    CUR_THEME = curKey(SET['색 조합']); PICK_THEME = CUR_THEME; drawThemes();
+    $('#themeOpen').href = HOME + (PICK_THEME ? '?theme=' + PICK_THEME : '');
+    LETTERS = d.letters; drawLetters();
+    if (!d.hasGallery) document.querySelector('[data-t=photo]').title = "시트 설정에 '갤러리 폴더 ID'가 필요합니다";
+    pv('');
+  } catch (e) { fail(e); }
+  busy(false);
+})();
+</script>
+</body>
+</html>

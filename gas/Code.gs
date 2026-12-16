@@ -156,7 +156,7 @@ function rebuildGallery() {
       const list = [], it = f.getFiles();
       while (it.hasNext()) {
         const x = it.next();
-        if (x.getMimeType().indexOf('image/') === 0) list.push([cat, alb, x.getId(), x.getName()]);
+        if (x.getMimeType().indexOf('image/') === 0 && String(x.getDescription() || '').indexOf('숨김') !== 0) list.push([cat, alb, x.getId(), x.getName()]);
       }
       return list.sort((a, b) => a[3].localeCompare(b[3]));
     };
@@ -232,6 +232,7 @@ function homeData() {
 
 /* ───────── 웹 앱 (화면이 부르는 API) ───────── */
 function doGet(e) {
+  if (e && e.parameter && e.parameter.page === 'admin') return adminPage();
   const c = CacheService.getScriptCache();
   if (e && e.parameter && e.parameter.action === 'gallery') {
     let g = c.get('gal');
@@ -606,4 +607,248 @@ function menuImport() {
   }
   clearCache();
   ui.alert(`지난 기도편지 ${rowsOut.length}편을 가져왔습니다. (이미 있는 편지는 건너뜀)`);
+}
+
+/* ───────── 관리 화면 (요청서 #22) ─────────
+   열기: 별도 배포(액세스 '나만')의 주소 끝에 ?page=admin
+   모든 관리 함수는 must()로 목사님 계정인지 먼저 확인한다 */
+const ADMIN_KEYS = ['교회명', '교단', '이름', '인사말', '프로필 사진 ID', '유튜브', '인스타그램', '블로그', '미션펀드',
+  '카카오톡 소식방', '후원 안내 문구', '은행', '계좌번호', '예금주', '인니 은행', '인니 계좌번호', '인니 예금주', '색 조합'];
+
+function isOwner() {
+  try {
+    const u = Session.getActiveUser().getEmail();
+    return !!u && u === Session.getEffectiveUser().getEmail();
+  } catch (e) { return false; }
+}
+function must() { if (!isOwner()) throw new Error('관리 권한이 없습니다. 목사님 구글 계정으로 관리 화면 주소를 열어 주세요.'); }
+function adminPage() {
+  if (!isOwner()) return HtmlService.createHtmlOutput('<p style="font:18px sans-serif;padding:30px">관리 권한이 없습니다. 목사님 구글 계정으로 <b>관리 화면 전용 주소</b>를 열어 주세요.</p>');
+  return HtmlService.createHtmlOutputFromFile('Admin').setTitle('사역 홈 관리')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+function setSetting(key, val) {
+  const {s, v} = table(TAB.set);
+  const k = v.findIndex(r => String(r[0]).trim() === key);
+  if (k >= 0) s.getRange(k + 2, 2).setValue(safe(val, 3000));
+  else s.appendRow([key, safe(val, 3000), '']);
+}
+function dataUrlBlob(dataUrl, name) {
+  const m = String(dataUrl).match(/^data:(image\/[\w.+-]+);base64,(.+)$/);
+  if (!m) throw new Error('사진 파일을 읽지 못했습니다.');
+  return Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], name);
+}
+function share(f) { try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {} return f; }
+
+/* 처음 열 때 한 번에 */
+function adminInit() {
+  must();
+  const st = getSettings();
+  return {
+    settings: ADMIN_KEYS.map(k => [k, st[k] || '']),
+    home: homeUrl(st) || 'https://chs820507.github.io/ministry-home/',
+    letters: adminLetters(),
+    hasGallery: !!st['갤러리 폴더 ID'],
+    hasLetterFolder: !!st['기도편지 폴더 ID']
+  };
+}
+function adminSaveSettings(obj) {
+  must();
+  ADMIN_KEYS.forEach(k => { if (Object.prototype.hasOwnProperty.call(obj, k)) setSetting(k, obj[k]); });
+  clearCache();
+  return true;
+}
+function adminSetTheme(name) { must(); setSetting('색 조합', name); clearCache(); return true; }
+function adminUploadProfile(dataUrl) {
+  must();
+  const it = DriveApp.getFoldersByName('사역홈_프로필사진');
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder('사역홈_프로필사진');
+  const f = share(folder.createFile(dataUrlBlob(dataUrl, '프로필_' + Date.now() + '.jpg')));
+  setSetting('프로필 사진 ID', f.getId());
+  clearCache();
+  return f.getId();
+}
+
+/* ── 사진 ── */
+function galRoot() {
+  const id = getSettings()['갤러리 폴더 ID'];
+  if (!id) throw new Error("시트 설정에 '갤러리 폴더 ID'가 없습니다.");
+  return DriveApp.getFolderById(id);
+}
+function inGallery(folder) {
+  const root = galRoot().getId();
+  let f = folder;
+  for (let i = 0; i < 3 && f; i++) {
+    if (f.getId() === root) return true;
+    const p = f.getParents();
+    f = p.hasNext() ? p.next() : null;
+  }
+  return false;
+}
+function photoList(folder) {
+  const a = [], it = folder.getFiles();
+  while (it.hasNext()) {
+    const x = it.next();
+    if (x.getMimeType().indexOf('image/') !== 0) continue;
+    a.push({id: x.getId(), name: x.getName(), hidden: String(x.getDescription() || '').indexOf('숨김') === 0});
+  }
+  return a.sort((p, q) => p.name.localeCompare(q.name));
+}
+function subFolders(f) { const a = [], it = f.getFolders(); while (it.hasNext()) a.push(it.next()); return a; }
+function adminGallery() {
+  must();
+  const root = galRoot();
+  const cats = [{id: root.getId(), name: '사역 사진 (분류 없음)', albums: [], photos: photoList(root)}];
+  subFolders(root).sort((a, b) => a.getName().localeCompare(b.getName())).forEach(c => {
+    cats.push({
+      id: c.getId(), name: c.getName(), photos: photoList(c),
+      albums: subFolders(c).sort((a, b) => b.getName().localeCompare(a.getName()))
+        .map(a => ({id: a.getId(), name: a.getName(), photos: photoList(a)}))
+    });
+  });
+  return cats;
+}
+function adminNewFolder(parentId, name) {
+  must();
+  name = String(name || '').trim().replace(/[\\/]/g, ' ').slice(0, 60);
+  if (!name) throw new Error('이름을 적어 주세요.');
+  const p = DriveApp.getFolderById(parentId);
+  if (!inGallery(p)) throw new Error('사진 폴더 밖에는 만들 수 없습니다.');
+  return p.createFolder(name).getId();
+}
+function adminUploadPhoto(folderId, dataUrl, name) {
+  must();
+  const f = DriveApp.getFolderById(folderId);
+  if (!inGallery(f)) throw new Error('사진 폴더 밖에는 올릴 수 없습니다.');
+  const n = photoList(f).length + 1;
+  const base = String(name || '사진').replace(/\.[^.]+$/, '').replace(/^\d{3}_/, '').slice(0, 40);
+  const file = share(f.createFile(dataUrlBlob(dataUrl, ('00' + n).slice(-3) + '_' + base + '.jpg')));
+  return {id: file.getId(), name: file.getName(), hidden: false};
+}
+function galleryFile(id) {
+  const x = DriveApp.getFileById(id), p = x.getParents();
+  if (!p.hasNext() || !inGallery(p.next())) throw new Error('사진 폴더의 파일이 아닙니다.');
+  return x;
+}
+function adminPhotoOrder(ids) {
+  must();
+  ids.forEach((id, k) => {
+    const x = galleryFile(id);
+    const nm = ('00' + (k + 1)).slice(-3) + '_' + x.getName().replace(/^\d{3}_/, '');
+    if (nm !== x.getName()) x.setName(nm);
+  });
+  return true;
+}
+function adminPhotoHide(id, hide) { must(); galleryFile(id).setDescription(hide ? '숨김' : ''); return true; }
+function adminPhotoDelete(id) { must(); galleryFile(id).setTrashed(true); return true; }
+function adminRefreshGallery() { must(); const n = rebuildGallery(); clearCache(); return n; }
+
+/* ── 영상 ── */
+function adminVideos() {
+  must();
+  const {v, I} = table(TAB.vid);
+  return v.map(r => ({title: String(r[I('제목')] || ''), url: String(r[I('유튜브 주소')] || ''), cat: String(r[I('분류')] || ''),
+    desc: String(r[I('설명')] || ''), show: !/^(숨김|아니오|n|no|false|x)$/i.test(String(r[I('표시여부')]).trim())}))
+    .filter(x => x.url);
+}
+function adminVideoInfo(url) {
+  must();
+  const id = ytId(url);
+  if (!id) throw new Error('유튜브 주소가 아닙니다. 영상 화면의 [공유 → 링크 복사] 주소를 붙여 넣어 주세요.');
+  let title = '';
+  try {
+    const r = UrlFetchApp.fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), {muteHttpExceptions: true});
+    if (r.getResponseCode() === 200) title = JSON.parse(r.getContentText()).title || '';
+  } catch (e) {}
+  return {id, title, shorts: /\/shorts\//.test(url)};
+}
+function adminVideoSave(list) {
+  must();
+  const s = sh(TAB.vid);
+  const h = HEAD[TAB.vid];
+  const rows = list.map(x => [safe(x.title, 200), safe(x.url, 300), safe(x.cat, 60), safe(x.desc, 500), x.show ? '보임' : '숨김']);
+  s.clearContents();
+  s.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold');
+  if (rows.length) s.getRange(2, 1, rows.length, h.length).setValues(rows);
+  CacheService.getScriptCache().remove('gal');
+  return true;
+}
+
+/* ── 기도편지 ── */
+function adminLetters() {
+  return readLetters().sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))
+    .map(l => ({id: l.id, title: l.title, status: l.status || '초안'}));
+}
+function adminLetter(id) {
+  must();
+  const L = readLetters().find(x => x.id === id);
+  if (!L) throw new Error('편지를 찾지 못했습니다.');
+  const {v, I} = table(TAB.let);
+  const r = v[L.row - 2];
+  L.topics = [1, 2, 3, 4, 5].map(n => String(r[I('기도제목' + n)] || '').trim());
+  return L;
+}
+function cleanLetter(L) {
+  const id = String(L.id || '').trim();
+  if (!ID_RE.test(id)) throw new Error('편지 달을 2027-01처럼 골라 주세요.');
+  if (!String(L.title || '').trim()) throw new Error('제목을 적어 주세요.');
+  return {
+    id, title: safe(L.title, 200), body: safe(L.body, 30000), answer: safe(L.answer, 1000),
+    topics: [0, 1, 2, 3, 4].map(n => safe((L.topics || [])[n] || '', 300)),
+    photos: (L.photos || []).slice(0, 5).map(String)
+  };
+}
+function writeLetter(L, status) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const {s, h, v, I} = table(TAB.let);
+    const k = v.findIndex(r => normId(r[I('편지ID')]) === L.id);
+    const row = k >= 0 ? v[k].slice() : h.map(() => '');
+    while (row.length < h.length) row.push('');
+    const set = (col, val) => { const i = I(col); if (i >= 0) row[i] = val; };
+    set('편지ID', L.id); set('제목', L.title); set('본문', L.body); set('응답 소식', L.answer);
+    L.topics.forEach((t, n) => set('기도제목' + (n + 1), t));
+    set('사진 ID', L.photos.join(','));
+    set('상태', status);
+    if (status === '발행') { set('발행일시', new Date()); set('발송', '발송 중'); }
+    if (k < 0) { set('아멘', 0); set('조회수', 0); }
+    const at = k >= 0 ? k + 2 : s.getLastRow() + 1;
+    s.getRange(at, 1).setNumberFormat('@');
+    s.getRange(at, 1, 1, row.length).setValues([row]);
+  } finally {
+    lock.releaseLock();
+  }
+}
+function adminLetterSave(raw) {
+  must();
+  const L = cleanLetter(raw);
+  const old = readLetters().find(x => x.id === L.id);
+  writeLetter(L, old && old.status === '발행' ? '발행' : '초안');
+  clearCache();
+  return adminLetters();
+}
+function adminLetterPublish(raw) {
+  must();
+  const L = cleanLetter(raw);
+  writeLetter(L, '발행');
+  clearCache();
+  const res = sendLetter(L.id);   // 이미 받은 분께는 다시 보내지 않는다
+  return {res, kakao: kakaoText(L.id), letters: adminLetters()};
+}
+function adminSubCount(id) { must(); return activeSubs(String(id || '')); }
+function adminLetterPhoto(id, dataUrl, name) {
+  must();
+  if (!ID_RE.test(String(id))) throw new Error('편지 달을 먼저 골라 주세요.');
+  const st = getSettings();
+  if (!st['기도편지 폴더 ID']) throw new Error("시트 설정에 '기도편지 폴더 ID'가 없습니다.");
+  const root = DriveApp.getFolderById(st['기도편지 폴더 ID']);
+  const it = root.getFoldersByName(id);
+  const folder = it.hasNext() ? it.next() : root.createFolder(id);
+  return share(folder.createFile(dataUrlBlob(dataUrl, String(name || '사진').replace(/\.[^.]+$/, '').slice(0, 40) + '.jpg'))).getId();
+}
+function adminMailPreview(raw) {
+  must();
+  const L = cleanLetter(raw);
+  return letterMail(getSettings(), L, '홍길동', 'preview').html;
 }

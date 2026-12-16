@@ -248,3 +248,5 @@ details.more summary{min-height:36px;font-size:14px;font-weight:500;color:var(--
 details.more summary::after{font-size:15px;color:var(--sub)}
 details.more p{font-size:14px;line-height:1.6;color:var(--sub);padding:0 4px 4px}
 #emailOpen[hidden],#subForm[hidden]{display:none}
+/* 관리 화면 편집기 글자색 */
+.tc1{color:var(--pri);font-weight:600}.tc2{color:var(--acc);font-weight:600}.tc3{color:#B3261E;font-weight:600}.tc4{color:var(--sub)}
