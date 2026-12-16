@@ -248,10 +248,11 @@ const CARD = (() => {
   return C[(window.SEASON_THEME || '').trim() === 'christmas' ? 'christmas' : 'normal'] || {};
 })();
 const summaryOf = L => {
-  const fixed = (CARD.desc || '').trim();
-  if (fixed) return fixed;
+  const xmas = (window.SEASON_THEME || '').trim() === 'christmas';
   const map = window.KAKAO_SUMMARY || {};
-  const s = (L.summary || map[String(L.id).slice(0, 7)] || '').trim();
+  const own = (L.summary || map[String(L.id).slice(0, 7)] || '').trim();
+  // 성탄: 고정 인사가 우선. 평상시: 그 달 요약 → 평상시 기본 문구 → 제목으로 자동 문구
+  const s = xmas ? ((CARD.desc || '').trim() || own) : (own || (CARD.desc || '').trim());
   return s || `「${L.title}」 소식을 전합니다. [새 소식 보기]를 누르시면 사진과 기도제목을 보실 수 있습니다.`;
 };
 const shareKakao = async L => {
