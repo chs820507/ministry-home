@@ -220,10 +220,55 @@ const copy = async (text, ok) => {
   catch (e) { toast(text); }
 };
 
-/* ── 공유: 휴대폰 기본 공유 → 안 되면 주소 복사 ── */
+/* ── 공유: (휴대폰) 카카오톡 피드 카드 → 휴대폰 기본 공유 → 주소 복사 ── */
+const SITE = 'https://chs820507.github.io/ministry-home/';
+const KKEY = (window.KAKAO_JS_KEY || '').trim();
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+let kakaoReady = null;
+const loadKakao = () => kakaoReady || (kakaoReady = new Promise((ok, no) => {
+  if (window.Kakao) return ok(window.Kakao);
+  const sc = document.createElement('script');
+  sc.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
+  sc.crossOrigin = 'anonymous';
+  sc.onload = () => ok(window.Kakao);
+  sc.onerror = () => { kakaoReady = null; no(new Error('kakao sdk')); };
+  document.head.appendChild(sc);
+}));
+if (KKEY && isMobile) loadKakao().catch(() => {});
+
+const monthOf = L => { const m = String(L.id).match(/^\d{4}-(\d{2})/); return m ? Number(m[1]) + '월' : label(L.id); };
+const summaryOf = L => {
+  const map = window.KAKAO_SUMMARY || {};
+  const s = (L.summary || map[String(L.id).slice(0, 7)] || '').trim();
+  return s || `「${L.title}」 소식을 전합니다. [새 소식 보기]를 누르시면 사진과 기도제목을 보실 수 있습니다.`;
+};
+const shareKakao = async L => {
+  const K = await loadKakao();
+  if (!K.isInitialized()) K.init(KKEY);
+  const link = {mobileWebUrl: SITE, webUrl: SITE};
+  const give = {mobileWebUrl: SITE + '#support', webUrl: SITE + '#support'};
+  K.Share.sendDefault({
+    objectType: 'feed',
+    content: {
+      title: `샬롬! 최해성 · 한현아 목사의 [${monthOf(L)} 기도편지]가 도착했습니다.`,
+      description: summaryOf(L),
+      imageUrl: SITE + 'assets/kakao-card.jpg',
+      imageWidth: 1200, imageHeight: 900,
+      link
+    },
+    buttons: [
+      {title: '새 소식 보기', link},
+      {title: '후원·동역하기', link: give}
+    ]
+  });
+};
+
 $('#share').addEventListener('click', async () => {
+  if (KKEY && isMobile && cur) {
+    try { await shareKakao(cur); return; } catch (e) { /* 아래 방식으로 대신한다 */ }
+  }
   const url = homeUrl();
-  if (navigator.share) {
+  if (isMobile && navigator.share) {
     try { await navigator.share({title: document.title, text: cur ? `${label(cur.id)} 기도편지 · ${cur.title}` : document.title, url}); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }
   }
@@ -390,12 +435,14 @@ const start = data => {
   show((h && LETTERS.find(x => x.id === h[1])) || LETTERS[0], false);
   renderArchive();
   if (h) $('#letter').scrollIntoView();
+  if (location.hash === '#support') $('#donate').scrollIntoView();   // 카톡 카드 '후원·동역하기'
 };
 
 if (PREVIEW) {
   $('#sample').hidden = false;
   start(SAMPLE);
 } else {
+  if (location.hash === '#support') addEventListener('load', () => $('#donate').scrollIntoView());
   fetch(API).then(r => r.json()).then(start).catch(() => {
     $('#lt').textContent = '기도편지를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.';
   });

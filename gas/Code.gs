@@ -214,7 +214,8 @@ function readLetters() {
     answer: String(r[I('응답 소식')]).trim(),
     photos: String(r[I('사진 ID')]).split(/[,\s]+/).filter(Boolean),
     status: String(r[I('상태')]).trim(),
-    amen: Number(r[I('아멘')]) || 0
+    amen: Number(r[I('아멘')]) || 0,
+    summary: I('요약') < 0 ? '' : String(r[I('요약')] || '').trim()   // 선택 칸: 카톡 공유 카드 본문
   })).filter(l => l.id);
 }
 function homeData() {
@@ -225,7 +226,7 @@ function homeData() {
   const letters = readLetters()
     .filter(l => l.status === '발행' && ID_RE.test(l.id))
     .sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))
-    .map(l => ({id: l.id, title: l.title, body: l.body, topics: l.topics, answer: l.answer, photos: l.photos, amen: l.amen}));
+    .map(l => ({id: l.id, title: l.title, body: l.body, topics: l.topics, answer: l.answer, photos: l.photos, amen: l.amen, summary: l.summary}));
   return {settings, letters};
 }
 
