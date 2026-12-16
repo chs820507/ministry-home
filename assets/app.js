@@ -117,6 +117,7 @@ const applySettings = s => {
   $('#pname').textContent = name.replace(/ (목사|사모)/g, '\u00A0$1');
   if (s.greeting) $('#greet').textContent = s.greeting;
   $('#sign').textContent = `인도네시아 ${church} (${denom}) · ${name}`;
+  if (s.banner) document.querySelector('.hero').style.setProperty('--banner', `url("${thumb(s.banner).replace('w1200', 'w1600')}")`);
   if (s.photo) $('#avatar').innerHTML = `<img src="${esc(thumb(s.photo))}" alt="${esc(name)} 사진" onerror="this.src='assets/emblem.png'">`;
 
   const links = [

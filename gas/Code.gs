@@ -24,6 +24,7 @@ const SETTINGS = [
   ['이름', '최해성 목사', ''],
   ['인사말', '인도네시아 반둥에서 한인 성도들과 함께 말씀 위에 교회를 세워가고 있습니다. 귀한 기도로 동역해 주셔서 감사합니다.', '첫 화면 인사말'],
   ['프로필 사진 ID', '', '드라이브 사진 파일 ID. 사진은 [공유 → 링크가 있는 모든 사용자 → 뷰어]로'],
+  ['배너 사진 ID', '', '첫 화면 배경 사진 파일 ID. 비우면 기본 사진(차밭). 관리 화면에서 바꾸는 것이 편합니다'],
   ['유튜브', '', '주소 전체 (https://...)'],
   ['인스타그램', '', '주소 전체'],
   ['블로그', '', '주소 전체'],
@@ -45,7 +46,7 @@ const SETTINGS = [
 ];
 /* 화면(API)에 내보내는 설정만. 알림 메일·폴더 ID는 나가지 않는다 */
 const PUBLIC = {
-  '교회명': 'church', '교단': 'denom', '이름': 'name', '인사말': 'greeting', '프로필 사진 ID': 'photo',
+  '교회명': 'church', '교단': 'denom', '이름': 'name', '인사말': 'greeting', '프로필 사진 ID': 'photo', '배너 사진 ID': 'banner',
   '유튜브': 'youtube', '인스타그램': 'instagram', '블로그': 'blog', '미션펀드': 'missionfund',
   '카카오톡 소식방': 'kakao', '후원 안내 문구': 'donateText', '은행': 'bank', '계좌번호': 'account',
   '예금주': 'holder', '인니 은행': 'idBank', '인니 계좌번호': 'idAccount', '인니 예금주': 'idHolder',
@@ -612,7 +613,7 @@ function menuImport() {
 /* ───────── 관리 화면 (요청서 #22) ─────────
    열기: 별도 배포(실행: 웹 앱에 액세스하는 사용자 / 액세스: 나만)의 주소 끝에 ?page=admin
    모든 관리 함수는 must()로 목사님 계정인지 먼저 확인한다 */
-const ADMIN_KEYS = ['교회명', '교단', '이름', '인사말', '프로필 사진 ID', '유튜브', '인스타그램', '블로그', '미션펀드',
+const ADMIN_KEYS = ['교회명', '교단', '이름', '인사말', '프로필 사진 ID', '배너 사진 ID', '유튜브', '인스타그램', '블로그', '미션펀드',
   '카카오톡 소식방', '후원 안내 문구', '은행', '계좌번호', '예금주', '인니 은행', '인니 계좌번호', '인니 예금주', '색 조합'];
 
 /* 개인 Gmail에서는 '실행: 나'로 배포하면 방문자 이메일을 알 수 없다(빈 값).
@@ -668,6 +669,16 @@ function adminSaveSettings(obj) {
   return true;
 }
 function adminSetTheme(name) { must(); setSetting('색 조합', name); clearCache(); return true; }
+function adminUploadBanner(dataUrl) {
+  must();
+  const it = DriveApp.getFoldersByName('사역홈_배너사진');
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder('사역홈_배너사진');
+  const f = share(folder.createFile(dataUrlBlob(dataUrl, '배너_' + Date.now() + '.jpg')));
+  setSetting('배너 사진 ID', f.getId());
+  clearCache();
+  return f.getId();
+}
+function adminResetBanner() { must(); setSetting('배너 사진 ID', ''); clearCache(); return true; }
 function adminUploadProfile(dataUrl) {
   must();
   const it = DriveApp.getFoldersByName('사역홈_프로필사진');

@@ -110,6 +110,9 @@ dialog .bd{padding:18px;max-height:70vh;overflow:auto}
       <div style="flex:0 0 96px"><img id="pfImg" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;background:#eee;border:1px solid var(--line)"></div>
       <div><label for="pfFile">프로필 사진 <small>바꾸려면 사진을 고르세요</small></label><input type="file" id="pfFile" accept="image/*"></div>
     </div>
+    <label for="bnFile">첫 화면 배너 사진 <small>가로 사진 권장 · 모든 테마에 함께 쓰입니다(절기 테마는 사진 위에 절기 색이 덮입니다)</small></label>
+    <img id="bnImg" alt="" style="width:100%;max-width:420px;aspect-ratio:5/3;object-fit:cover;border-radius:8px;background:#eee;border:1px solid var(--line);display:block;margin-bottom:6px">
+    <div class="row" style="align-items:center"><div><input type="file" id="bnFile" accept="image/*"></div><div style="flex:0 0 auto"><button type="button" class="btn ghost" id="bnReset">기본 사진(차밭)으로</button></div></div>
     <label for="f-이름">이름</label><input type="text" id="f-이름">
     <div class="row">
       <div><label for="f-교회명">교회 이름</label><input type="text" id="f-교회명"></div>
@@ -297,6 +300,19 @@ let SET = {};
 const fillInfo = () => {
   Object.keys(SET).forEach(k => { const el = document.getElementById('f-' + k); if (el) el.value = SET[k]; });
   $('#pfImg').src = SET['프로필 사진 ID'] ? thumb(SET['프로필 사진 ID'], 200) : HOME + 'assets/emblem.png';
+  $('#bnImg').src = SET['배너 사진 ID'] ? thumb(SET['배너 사진 ID'], 800) : HOME + 'assets/banner.jpg';
+};
+$('#bnFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  busy(true);
+  try { const id = await call('adminUploadBanner', await shrink(f, 1600)); SET['배너 사진 ID'] = id; fillInfo(); toast('배너 사진을 바꿨습니다'); pv(PICK_THEME); }
+  catch (er) { fail(er); } busy(false); e.target.value = '';
+};
+$('#bnReset').onclick = async () => {
+  if (!SET['배너 사진 ID'] || !confirm('기본 사진(차밭)으로 되돌릴까요?')) return;
+  busy(true);
+  try { await call('adminResetBanner'); SET['배너 사진 ID'] = ''; fillInfo(); toast('기본 사진으로 되돌렸습니다'); pv(PICK_THEME); }
+  catch (er) { fail(er); } busy(false);
 };
 $('#pfFile').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;

@@ -22,8 +22,10 @@ button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 /* ① 소개 */
-.hero{position:relative;background-color:var(--pri);background-image:linear-gradient(rgba(var(--ov),.78),rgba(var(--ov),.5)),url(banner.jpg);background-size:cover;background-position:center;color:#fff;overflow:hidden}
+.hero{position:relative;background-color:var(--pri);background-image:linear-gradient(rgba(var(--ov),.78),rgba(var(--ov),.5)),var(--banner,url(banner.jpg));background-size:cover;background-position:center;color:#fff;overflow:hidden}
 body.season .hero{background-color:var(--h2);background-image:radial-gradient(circle at 10% 100%,rgba(var(--glow),.42),transparent 58%),linear-gradient(135deg,var(--h1),var(--h2) 55%,var(--h3))}
+/* 절기 테마도 배너 사진 위에 절기 색을 입힌다(color-mix 미지원 브라우저는 위 단색 그라데이션) */
+body.season .hero{background-image:radial-gradient(circle at 10% 100%,rgba(var(--glow),.42),transparent 58%),linear-gradient(135deg,color-mix(in srgb,var(--h1) 80%,transparent),color-mix(in srgb,var(--h2) 72%,transparent) 55%,color-mix(in srgb,var(--h3) 82%,transparent)),var(--banner,url(banner.jpg))}
 .season-box{margin:-6px 0 22px;padding-left:14px;border-left:2px solid var(--gold)}
 .season-box .sn{display:block;font-size:13px;font-weight:600;letter-spacing:.12em;color:var(--gold)}
 .season-box .sv{font-size:15px;line-height:1.7;margin-top:4px;text-shadow:0 1px 3px #0006}
