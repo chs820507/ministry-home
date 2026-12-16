@@ -222,3 +222,15 @@ html.xmas .xverse{text-align:center;margin:8px 0 28px;padding:22px 10px 0;border
 html.xmas .xverse::before{content:"✦";position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--bg);color:#C9A262;padding:0 10px;font-size:15px}
 .xverse p{font-size:16px;line-height:1.75;color:#7A2A20;font-weight:600;word-break:keep-all}
 .xverse small{display:block;margin-top:6px;font-size:14px;color:var(--sub)}
+
+/* 구독 전환 (요청서 #35) */
+#emailOpen{margin-top:12px}
+#kakaoBox .note{margin-bottom:0}
+.subcta{margin-top:28px;padding:18px;border-radius:14px;background:var(--sec);text-align:center}
+.subcta p{font-size:16px;font-weight:600;line-height:1.6;color:var(--ink);word-break:keep-all;margin-bottom:12px}
+.subcta + .btn.ghost{margin-top:14px}
+details.more{border:0;margin:6px 0 0 4px}
+details.more summary{min-height:36px;font-size:14px;font-weight:500;color:var(--sub);justify-content:flex-start;gap:6px}
+details.more summary::after{font-size:15px;color:var(--sub)}
+details.more p{font-size:14px;line-height:1.6;color:var(--sub);padding:0 4px 4px}
+#emailOpen[hidden],#subForm[hidden]{display:none}

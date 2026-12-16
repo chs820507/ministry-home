@@ -15,7 +15,7 @@
 <meta property="og:description" content="사역 홈 · 반둥한인반석교회 — 이번 달 기도편지와 기도제목을 나눕니다.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/style.css?v=20261216h">
+<link rel="stylesheet" href="assets/style.css?v=20261216i">
 </head>
 <body data-palette="a">
 
@@ -78,6 +78,10 @@
 
     <div class="body" id="body"></div>
 
+    <div class="subcta">
+      <p>다음 달 반둥 소식도 카톡·이메일로 받아 보시겠습니까?</p>
+      <a class="btn" href="#subscribe">소식 받기</a>
+    </div>
     <button type="button" class="btn ghost" id="share">카카오톡으로 공유하기</button>
     <button type="button" class="btn ghost" id="back" hidden>이번 달 기도편지로 돌아가기</button>
   </section>
@@ -104,13 +108,13 @@
   </section>
 
   <section class="card" id="subscribe" aria-labelledby="st">
-    <h2 id="st">기도편지 소식 받기</h2>
-    <p class="sub">한 달에 한 번, 새로운 기도편지가 올라올 때 소식을 전해드립니다. 원하실 때 언제든 중단하실 수 있습니다.</p>
+    <h2 id="st">반둥 사역 소식, 매달 편하게 받아 보세요</h2>
+    <p class="sub">한 달에 한 번, 채팅 없이 기도편지만 조용히 보내드립니다.</p>
     <div id="kakaoBox" hidden>
       <a class="btn kakao" id="kakaoBtn" href="#" target="_blank" rel="noopener">카카오톡 소식방 참여하기</a>
       <p class="note">소식방에 들어와 계시면 새 기도편지 소식을 카카오톡으로 받아 보실 수 있습니다.</p>
-      <p class="or">또는 이메일로 받기</p>
     </div>
+    <button type="button" class="btn ghost" id="emailOpen" aria-expanded="false" aria-controls="subForm">이메일로 받기</button>
     <form id="subForm" novalidate>
       <label for="sName">이름 <em>필수</em></label>
       <input id="sName" autocomplete="name">
@@ -121,8 +125,12 @@
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="agree">
         <input type="checkbox" id="sAgree">
-        <span>[필수] 기도편지 발송을 위해 성함과 이메일 주소를 수집·이용하는 데 동의합니다. 수집된 정보는 사역 소식 전달 외의 용도로 사용하지 않으며, 구독 해지 시 즉시 발송을 중단하고 파기합니다.</span>
+        <span>[필수] 기도편지 발송을 위한 성함·이메일 수집·이용에 동의합니다.</span>
       </label>
+      <details class="more">
+        <summary>자세히 보기</summary>
+        <p>수집된 정보는 사역 소식 전달 외의 용도로 사용하지 않으며, 구독 해지 시 즉시 발송을 중단하고 파기합니다.</p>
+      </details>
       <p class="err" id="subErr" role="alert"></p>
       <button class="btn" type="submit">이메일로 소식 받기</button>
     </form>
@@ -198,7 +206,7 @@
   </div>
 </div>
 
-<script src="assets/config.js?v=20261216h"></script>
-<script src="assets/app.js?v=20261216h"></script>
+<script src="assets/config.js?v=20261216i"></script>
+<script src="assets/app.js?v=20261216i"></script>
 </body>
 </html>

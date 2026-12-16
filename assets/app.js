@@ -93,6 +93,7 @@ const applySettings = s => {
   fixQuick();
 
   if (isUrl(s.kakao) || (PREVIEW && s.kakao)) { $('#kakaoBtn').href = s.kakao; $('#kakaoBox').hidden = false; }
+  else { $('#subForm').hidden = false; $('#emailOpen').hidden = true; }   // 소식방이 없으면 이메일 입력란을 바로 보인다
   if (s.donateText) $('#donateText').textContent = s.donateText;
   if (isUrl(s.missionfund)) $('#mfLink').href = s.missionfund;
   [['#acctKr', s.bank, s.account, s.holder], ['#acctId', s.idBank, s.idAccount, s.idHolder]].forEach(([sel, bank, acc, holder]) => {
@@ -291,6 +292,13 @@ $('#share').addEventListener('click', async () => {
 });
 
 /* ── 구독 ── */
+$('#subForm').hidden = true;
+$('#emailOpen').addEventListener('click', () => {
+  $('#subForm').hidden = false;
+  $('#emailOpen').hidden = true;
+  $('#emailOpen').setAttribute('aria-expanded', 'true');
+  $('#sName').focus();
+});
 const busy = (form, on) => { const b = form.querySelector('[type=submit]'); b.disabled = on; b.style.opacity = on ? .6 : 1; };
 $('#subForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -309,6 +317,7 @@ $('#subForm').addEventListener('submit', e => {
         ? '이미 등록되어 있는 이메일입니다. 앞으로도 새 기도편지 소식을 계속 전해드리겠습니다.'
         : '신청해 주셔서 감사합니다. 입력하신 이메일로 안내 메일을 보내드렸습니다.';
       f.hidden = true;
+      $('#emailOpen').hidden = true;
       $('#subDone').hidden = false;
     })
     .catch(() => { err.textContent = '잠시 연결이 원활하지 않습니다. 조금 뒤에 다시 눌러 주세요.'; })
