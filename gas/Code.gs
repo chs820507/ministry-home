@@ -610,20 +610,29 @@ function menuImport() {
 }
 
 /* ───────── 관리 화면 (요청서 #22) ─────────
-   열기: 별도 배포(액세스 '나만')의 주소 끝에 ?page=admin
+   열기: 별도 배포(실행: 웹 앱에 액세스하는 사용자 / 액세스: 나만)의 주소 끝에 ?page=admin
    모든 관리 함수는 must()로 목사님 계정인지 먼저 확인한다 */
 const ADMIN_KEYS = ['교회명', '교단', '이름', '인사말', '프로필 사진 ID', '유튜브', '인스타그램', '블로그', '미션펀드',
   '카카오톡 소식방', '후원 안내 문구', '은행', '계좌번호', '예금주', '인니 은행', '인니 계좌번호', '인니 예금주', '색 조합'];
 
+/* 개인 Gmail에서는 '실행: 나'로 배포하면 방문자 이메일을 알 수 없다(빈 값).
+   그래서 관리 화면 배포는 '실행: 웹 앱에 액세스하는 사용자', '액세스: 나만'으로 하고,
+   방문자 이메일이 운영 시트 소유자 이메일과 같을 때만 연다 */
+function ownerEmail() {
+  const p = PropertiesService.getScriptProperties();
+  let o = p.getProperty('OWNER');
+  if (!o) { o = book().getOwner().getEmail(); if (o) p.setProperty('OWNER', o); }
+  return o || '';
+}
 function isOwner() {
   try {
     const u = Session.getActiveUser().getEmail();
-    return !!u && u === Session.getEffectiveUser().getEmail();
+    return !!u && u.toLowerCase() === ownerEmail().toLowerCase();
   } catch (e) { return false; }
 }
 function must() { if (!isOwner()) throw new Error('관리 권한이 없습니다. 목사님 구글 계정으로 관리 화면 주소를 열어 주세요.'); }
 function adminPage() {
-  if (!isOwner()) return HtmlService.createHtmlOutput('<p style="font:18px sans-serif;padding:30px">관리 권한이 없습니다. 목사님 구글 계정으로 <b>관리 화면 전용 주소</b>를 열어 주세요.</p>');
+  if (!isOwner()) return HtmlService.createHtmlOutput('<p style="font:18px sans-serif;padding:30px">관리 권한이 없습니다. 목사님 구글 계정으로 <b>관리 화면 전용 주소</b>를 열어 주세요.<br><br><small>관리 화면 배포 설정은 \'실행: 웹 앱에 액세스하는 사용자\', \'액세스: 나만\'이어야 합니다.</small></p>');
   return HtmlService.createHtmlOutputFromFile('Admin').setTitle('사역 홈 관리')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
