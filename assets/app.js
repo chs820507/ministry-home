@@ -234,7 +234,7 @@ const loadKakao = () => kakaoReady || (kakaoReady = new Promise((ok, no) => {
   sc.onerror = () => { kakaoReady = null; no(new Error('kakao sdk')); };
   document.head.appendChild(sc);
 }));
-if (KKEY && isMobile) loadKakao().catch(() => {});
+if (KKEY) loadKakao().catch(() => {});
 
 const monthOf = L => { const m = String(L.id).match(/^\d{4}-(\d{2})/); return m ? Number(m[1]) + '월' : label(L.id); };
 const summaryOf = L => {
@@ -247,12 +247,15 @@ const shareKakao = async L => {
   if (!K.isInitialized()) K.init(KKEY);
   const link = {mobileWebUrl: SITE, webUrl: SITE};
   const give = {mobileWebUrl: SITE + '#support', webUrl: SITE + '#support'};
-  K.Share.sendDefault({
+  const ym = String(L.id).slice(0, 7);
+  const tpl = (window.KAKAO_TITLE || '').trim() || '샬롬! 최해성 목사 · 한현아 사모의 [{월} 기도편지]가 도착했습니다.';
+  const rows = ((window.KAKAO_ITEMS || {})[ym] || []).slice(0, 5);
+  const o = {
     objectType: 'feed',
     content: {
-      title: `샬롬! 최해성 목사 · 한현아 사모의 [${monthOf(L)} 기도편지]가 도착했습니다.`,
+      title: tpl.replace('{월}', monthOf(L)),
       description: summaryOf(L),
-      imageUrl: SITE + 'assets/kakao-card.jpg',
+      imageUrl: SITE + 'assets/kakao-card.jpg?v=' + (window.KAKAO_IMG_V || '1'),
       imageWidth: 1200, imageHeight: 900,
       link
     },
@@ -260,11 +263,13 @@ const shareKakao = async L => {
       {title: '새 소식 보기', link},
       {title: '후원·동역하기', link: give}
     ]
-  });
+  };
+  if (rows.length) o.itemContent = {items: rows.map(([item, itemOp]) => ({item, itemOp}))};
+  K.Share.sendDefault(o);
 };
 
 $('#share').addEventListener('click', async () => {
-  if (KKEY && isMobile && cur) {
+  if (KKEY && cur) {
     try { await shareKakao(cur); return; } catch (e) { /* 아래 방식으로 대신한다 */ }
   }
   const url = homeUrl();
