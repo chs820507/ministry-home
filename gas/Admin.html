@@ -261,7 +261,13 @@ dialog .bd{padding:18px;max-height:70vh;overflow:auto}
 <script>
 const $ = s => document.querySelector(s);
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const call = (fn, ...a) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(e => no(e))[fn](...a));
+const UI_VER = '20261216p';
+const OLD_CODE = '서버 코드(Code.gs)가 관리 화면보다 예전 것입니다.\n① GitHub의 gas/Code.gs 전체를 Apps Script의 Code.gs에 붙여 넣고 저장\n② 배포 → 배포 관리 → 두 배포 모두 연필 → 새 버전 → 배포\n③ 이 화면 새로고침';
+const call = (fn, ...a) => new Promise((ok, no) => {
+  const r = google.script.run.withSuccessHandler(ok).withFailureHandler(e => no(e));
+  if (typeof r[fn] !== 'function') return no(new Error(OLD_CODE + '\n(없는 기능: ' + fn + ')'));
+  r[fn](...a);
+});
 const toast = m => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.k); toast.k = setTimeout(() => t.style.display = 'none', 3200); };
 const busy = on => $('#busy').style.display = on ? 'flex' : 'none';
 const fail = e => { busy(false); alert((e && e.message) || String(e)); };
@@ -595,6 +601,7 @@ $('#lPub').onclick = async () => {
   busy(true);
   try {
     const d = await call('adminInit');
+    if (d.ver !== UI_VER) setTimeout(() => alert(OLD_CODE + '\n(서버 ' + (d.ver || '버전 표시 없음') + ' / 화면 ' + UI_VER + ')'), 300);
     HOME = d.home.replace(/\/?$/, '/');
     $('#homeLink').href = HOME;
     d.settings.forEach(([k, v]) => SET[k] = v);

@@ -651,6 +651,8 @@ function dataUrlBlob(dataUrl, name) {
 function share(f) { try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {} return f; }
 
 /* 처음 열 때 한 번에 */
+// 관리 화면 짝 맞춤: Admin.html의 UI_VER와 같아야 한다. 다르면 관리 화면이 '코드 다시 붙여 넣기' 안내를 띄움
+const CODE_VER = '20261216p';
 function adminInit() {
   must();
   const st = getSettings();
@@ -659,7 +661,8 @@ function adminInit() {
     home: homeUrl(st) || 'https://chs820507.github.io/ministry-home/',
     letters: adminLetters(),
     hasGallery: !!st['갤러리 폴더 ID'],
-    hasLetterFolder: !!st['기도편지 폴더 ID']
+    hasLetterFolder: !!st['기도편지 폴더 ID'],
+    ver: CODE_VER
   };
 }
 function adminSaveSettings(obj) {
