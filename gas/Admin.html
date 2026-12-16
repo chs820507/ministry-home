@@ -308,8 +308,9 @@ const fillInfo = () => {
   $('#pfImg').src = SET['프로필 사진 ID'] ? thumb(SET['프로필 사진 ID'], 200) : HOME + 'assets/emblem.png';
   drawBanners();
 };
-const BANNERS = [['', '반둥 차밭(기본)'], ['volcano', '반둥 화산·해돋이'], ['indonesia', '인도네시아 지도'], ['world', '세계 선교'],
-  ['route', '비전트립·단기선교'], ['rock', '반석 위의 교회'], ['path', '제자의 길'], ['batik', '바틱 구름 문양']];
+const BANNERS = [['', '반둥 차밭(기본)'], ['volcano', '차밭 해돋이·화산'], ['city', '도시 야경'], ['indonesia', '계단식 논·화산'],
+  ['world', '옛 지도와 성경(세계 선교)'], ['route', '비행기 창밖 섬(비전트립)'], ['path', '함께 걷는 길(제자)'], ['rock', '파도 속 바위(반석)'],
+  ['bible', '창가의 성경(말씀)'], ['batik', '푸른 천과 밀랍 붓']];
 const drawBanners = () => {
   const cur = SET['배너 사진 ID'] || '', own = cur && !/^preset:/.test(cur);
   const tiles = BANNERS.map(([k, n]) => {
