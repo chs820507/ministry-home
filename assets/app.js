@@ -56,6 +56,9 @@ const ICON = {
   blog: '<path d="M4 17.3V20h2.7l8-8-2.7-2.7zm15.7-7.4a.8.8 0 0 0 0-1.1l-1.6-1.6a.8.8 0 0 0-1.1 0l-1.3 1.3 2.7 2.7zM12 20h8v-2h-6z"/>',
   kakao: '<path d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.2 4.7 6.6l-1 3.7c-.1.3.3.6.6.4l4.4-2.9c.4 0 .9.1 1.3.1 5.5 0 10-3.5 10-7.9S17.5 3 12 3z"/>',
   gallery: '<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5z"/>',
+  couple: '<path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>',
+  church: '<path d="M18 12.22V9l-5-2.5V5h2V3h-2V1h-2v2H9v2h2v1.5L6 9v3.22L2 14v8h8v-4c0-1.1.9-2 2-2s2 .9 2 2v4h8v-8l-4-1.78zM13 10.5c0 .55-.45 1-1 1s-1-.45-1-1 .45-1 1-1 1 .45 1 1z"/>',
+  letter: '<path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>',
   message: '<path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/>',
   donate: '<path d="M12 21s-7.5-4.6-9.4-9.2C1.4 8.6 3.4 5 7 5c2 0 3.3 1 5 2.8C13.7 6 15 5 17 5c3.6 0 5.6 3.6 4.4 6.8C19.5 16.4 12 21 12 21z"/>',
   hands: '<path d="M11 3.5v7.3L7.6 14.2a2 2 0 0 0-.6 1.4V21H5v-5.4a4 4 0 0 1 1.2-2.8L9 10V4.5a1 1 0 0 1 2-1zm2 0a1 1 0 0 1 2 1V10l2.8 2.8a4 4 0 0 1 1.2 2.8V21h-2v-5.4a2 2 0 0 0-.6-1.4L13 10.8z"/>'
@@ -161,15 +164,18 @@ const applySettings = s => {
   // 후원 안내: 설정 '후원 안내 표시'가 '표시'일 때만 (타일·카드·#support 모두)
   const donOn = s.donateOn === '표시';
   $('#donate').hidden = !donOn;
+  // 바로가기 6칸(요청서 #34): 부부 소개·사역 소개는 팝업. 유튜브·인스타·블로그는 사역 소개 팝업 안으로
   const links = [
-    {k: 'youtube', t: '유튜브 설교', s: '주일·새벽 말씀 보기', href: s.youtube},
-    {k: 'instagram', t: '인스타그램', s: '반둥 일상과 소식', href: s.instagram},
-    {k: 'kakao', t: '카카오톡 소식방', s: '새 소식 받아 보기', href: s.kakao},
+    {k: 'couple', t: '최해성 · 한현아', s: '부부 소개', href: '#about'},
+    {k: 'church', t: '사역 소개', s: '반둥 목회·선교 동역', href: '#ministry'},
+    {k: 'letter', t: '기도편지', s: '이번 달 소식·기도제목', href: '#letter'},
     {k: 'gallery', t: '사역 현장', s: '사진과 영상', href: '#gallery'},
-    {k: 'message', t: '안부·기도 남기기', s: '두 분께만 전해져요', href: '#message'},
-    {k: 'donate', t: '후원 안내', s: '미션펀드 · 계좌', href: '#donate'},
-    {k: 'blog', t: '블로그', s: '목회 묵상과 글', href: s.blog}
-  ].filter(l => (l.k !== 'donate' || donOn) && (l.href && l.href[0] === '#' || isUrl(l.href) || (PREVIEW && l.k !== 'blog')));
+    {k: 'kakao', t: '카카오톡 소식방', s: '새 소식 받아 보기', href: s.kakao},
+    {k: 'message', t: '안부 · 기도 남기기', s: '두 분께 직접 전해져요', href: '#message'},
+    {k: 'donate', t: '후원 안내', s: '미션펀드 · 계좌', href: '#donate'}
+  ].filter(l => (l.k !== 'donate' || donOn) && (l.href && l.href[0] === '#' || isUrl(l.href) || PREVIEW));
+  [['#pmYt', s.youtube], ['#pmIg', s.instagram], ['#pmBl', s.blog]].forEach(([sel, u]) => { const a = $(sel); a.hidden = !isUrl(u); if (isUrl(u)) a.href = u; });
+  if (s.photo) { const im = $('#paPhoto'); im.src = thumb(s.photo); im.hidden = false; im.onerror = () => { im.hidden = true; }; }
   $('#quick').innerHTML = links.map(l =>
     `<a href="${esc(l.href || '#')}" data-k="${l.k}"${isUrl(l.href) ? ' target="_blank" rel="noopener"' : ''}${l.k === 'gallery' && !PREVIEW && !G.cats.length && !G.videos.length ? ' hidden' : ''}>` +
     `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[l.k]}</svg><b>${esc(l.t)}</b><small>${esc(l.s)}</small></a>`
@@ -546,6 +552,44 @@ const start = data => {
   if (h) $('#letter').scrollIntoView();
   if (location.hash === '#support' && !$('#donate').hidden) $('#donate').scrollIntoView();   // 후원 안내로 바로 여는 링크(…/#support). 숨김이면 맨 위
 };
+
+/* ── 소개 팝업: 바로가기 #about·#ministry, 주소 끝 #about 으로 바로 열기. 휴대폰 뒤로 가기로 닫힘 ── */
+const POPS = {'#about': 'popAbout', '#ministry': 'popMin'};
+let popOpen = null;
+const closePop = (fromHistory) => {
+  if (!popOpen) return;
+  const d = popOpen; popOpen = null;
+  if (d.open) d.close();
+  document.body.classList.remove('popopen');
+  if (!fromHistory && history.state && history.state.pop) history.back();
+};
+const openPop = id => {
+  const d = document.getElementById(id);
+  if (!d || typeof d.showModal !== 'function') return false;
+  if (popOpen && popOpen !== d) { popOpen.close(); }
+  else if (!popOpen) history.pushState({pop: 1}, '');
+  popOpen = d; if (!d.open) d.showModal(); d.querySelector('.pin').scrollTop = 0;
+  document.body.classList.add('popopen');
+  return true;
+};
+addEventListener('popstate', () => closePop(true));
+document.querySelectorAll('.pop').forEach(d => {
+  d.addEventListener('click', e => {
+    if (e.target === d) return closePop();                       // 바깥(어두운 배경) 누르면 닫힘
+    const b = e.target.closest('[data-close],[data-open],[data-go]');
+    if (!b) return;
+    if (b.dataset.open) return openPop(b.dataset.open);
+    if (b.dataset.close !== undefined) return closePop();
+    const go = b.dataset.go; closePop();
+    setTimeout(() => { const t = $(go); if (t && !t.hidden) t.scrollIntoView({behavior: 'smooth'}); else if (go === '#gallery') toast('사역 사진을 준비하고 있습니다.'); }, 60);
+  });
+  d.addEventListener('cancel', e => { e.preventDefault(); closePop(); });   // Esc 키
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('#quick a');
+  if (a && POPS[a.getAttribute('href')] && openPop(POPS[a.getAttribute('href')])) e.preventDefault();
+});
+if (POPS[location.hash]) addEventListener('load', () => openPop(POPS[location.hash]));
 
 if (PREVIEW) {
   $('#sample').hidden = false;
