@@ -159,7 +159,7 @@ const applySettings = s => {
   if (s.greeting) $('#greet').textContent = s.greeting;
   $('#sign').textContent = `인도네시아 ${church} (${denom}) · ${name}`;
   applyBanner(s.banner);
-  if (s.photo) $('#avatar').innerHTML = `<img src="${esc(thumb(s.photo))}" alt="${esc(name)} 사진" onerror="this.src='assets/emblem.png'">`;
+  // 첫 화면 동그라미는 늘 교회 엠블럼. 설정 '프로필 사진 ID'(부부 사진)는 부부 소개 팝업에만 (요청서 #36)
 
   // 후원 안내: 설정 '후원 안내 표시'가 '표시'일 때만 (타일·카드·#support 모두)
   const donOn = s.donateOn === '표시';
