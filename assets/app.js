@@ -15,7 +15,7 @@ const SAMPLE = {
     greeting: '인도네시아 반둥에서 한인 성도들과 함께 말씀 위에 교회를 세워가고 있습니다. 귀한 기도로 동역해 주셔서 감사합니다.',
     photo: '', youtube: '', instagram: '', blog: '', missionfund: 'https://go.missionfund.org/haixing',
     kakao: '#', donateText: '보내주신 후원금은 인도네시아 선교 현장과 협력 선교사님들을 섬기는 데 소중히 사용되며, 매달 기도편지로 소식을 나누겠습니다.',
-    bank: '예시은행', account: '000-0000-0000-00', holder: '최해성', idBank: 'BCA', idAccount: '000-000-0000', idHolder: 'CHOI', palette: '1안', home: ''
+    bank: '예시은행', account: '000-0000-0000-00', holder: '최해성', idBank: 'BCA', idAccount: '000-000-0000', idHolder: 'CHOI', donateOn: '표시', palette: '1안', home: ''
   },
   letters: [
     {id: '2026-09', title: '은혜의 발자취 — 반둥반석교회 2026년 상반기 사역 소식', amen: 18, photos: [],
@@ -158,6 +158,9 @@ const applySettings = s => {
   applyBanner(s.banner);
   if (s.photo) $('#avatar').innerHTML = `<img src="${esc(thumb(s.photo))}" alt="${esc(name)} 사진" onerror="this.src='assets/emblem.png'">`;
 
+  // 후원 안내: 설정 '후원 안내 표시'가 '표시'일 때만 (타일·카드·#support 모두)
+  const donOn = s.donateOn === '표시';
+  $('#donate').hidden = !donOn;
   const links = [
     {k: 'youtube', t: '유튜브 설교', s: '주일·새벽 말씀 보기', href: s.youtube},
     {k: 'instagram', t: '인스타그램', s: '반둥 일상과 소식', href: s.instagram},
@@ -166,7 +169,7 @@ const applySettings = s => {
     {k: 'message', t: '안부·기도 남기기', s: '두 분께만 전해져요', href: '#message'},
     {k: 'donate', t: '후원 안내', s: '미션펀드 · 계좌', href: '#donate'},
     {k: 'blog', t: '블로그', s: '목회 묵상과 글', href: s.blog}
-  ].filter(l => l.href && l.href[0] === '#' || isUrl(l.href) || (PREVIEW && l.k !== 'blog'));
+  ].filter(l => (l.k !== 'donate' || donOn) && (l.href && l.href[0] === '#' || isUrl(l.href) || (PREVIEW && l.k !== 'blog')));
   $('#quick').innerHTML = links.map(l =>
     `<a href="${esc(l.href || '#')}" data-k="${l.k}"${isUrl(l.href) ? ' target="_blank" rel="noopener"' : ''}${l.k === 'gallery' && !PREVIEW && !G.cats.length && !G.videos.length ? ' hidden' : ''}>` +
     `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[l.k]}</svg><b>${esc(l.t)}</b><small>${esc(l.s)}</small></a>`
@@ -541,14 +544,14 @@ const start = data => {
   show((h && LETTERS.find(x => x.id === h[1])) || LETTERS[0], false);
   renderArchive();
   if (h) $('#letter').scrollIntoView();
-  if (location.hash === '#support') $('#donate').scrollIntoView();   // 후원 안내로 바로 여는 링크(…/#support)
+  if (location.hash === '#support' && !$('#donate').hidden) $('#donate').scrollIntoView();   // 후원 안내로 바로 여는 링크(…/#support). 숨김이면 맨 위
 };
 
 if (PREVIEW) {
   $('#sample').hidden = false;
   start(SAMPLE);
 } else {
-  if (location.hash === '#support') addEventListener('load', () => $('#donate').scrollIntoView());
+  if (location.hash === '#support') addEventListener('load', () => { if (!$('#donate').hidden) $('#donate').scrollIntoView(); });
   fetch(API).then(r => r.json()).then(start).catch(() => {
     $('#lt').textContent = '기도편지를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.';
   });

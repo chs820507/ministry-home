@@ -32,6 +32,7 @@ textarea{min-height:90px;resize:vertical}
 .row>*{flex:1 1 180px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 20px;border-radius:10px;border:1px solid var(--pri);background:var(--pri);color:#fff;font:inherit;font-weight:700;cursor:pointer;flex:0 0 auto}
 .btn.ghost{background:#fff;color:var(--pri)}
+.sw{display:flex;align-items:center;gap:8px;font-size:16px;cursor:pointer;margin:4px 0 2px}.sw input{width:22px;height:22px;accent-color:var(--pri)}
 .bngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .bngrid button{padding:0;border:2px solid transparent;border-radius:8px;background:#fff;cursor:pointer;text-align:left;overflow:hidden}
 .bngrid button img{display:block;width:100%;aspect-ratio:5/3;object-fit:cover}
@@ -137,6 +138,8 @@ dialog .bd{padding:18px;max-height:70vh;overflow:auto}
   </div>
   <div class="card">
     <h2>후원 안내</h2>
+    <label class="sw" for="donOn"><input type="checkbox" id="donOn"> <b>사역 홈에 후원 안내 보이기</b></label>
+    <p class="help" id="donOnHelp">끄면 바로가기의 '후원 안내' 칸과 아래 후원 안내 카드가 사역 홈에서 숨겨집니다. 아래 정보는 지워지지 않고 그대로 남습니다.</p>
     <label for="f-후원 안내 문구">후원 안내 문구</label><textarea id="f-후원 안내 문구"></textarea>
     <p class="help" style="margin-top:12px">계좌번호를 비우면 그 계좌는 숨겨집니다.</p>
     <div class="row">
@@ -261,7 +264,7 @@ dialog .bd{padding:18px;max-height:70vh;overflow:auto}
 <script>
 const $ = s => document.querySelector(s);
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const UI_VER = '20261216t';
+const UI_VER = '20261221a';
 const OLD_CODE = '서버 코드(Code.gs)가 관리 화면보다 예전 것입니다.\n① GitHub의 gas/Code.gs 전체를 Apps Script의 Code.gs에 붙여 넣고 저장\n② 배포 → 배포 관리 → 두 배포 모두 연필 → 새 버전 → 배포\n③ 이 화면 새로고침';
 const call = (fn, ...a) => new Promise((ok, no) => {
   const r = google.script.run.withSuccessHandler(ok).withFailureHandler(e => no(e));
@@ -313,6 +316,13 @@ const fillInfo = () => {
   Object.keys(SET).forEach(k => { const el = document.getElementById('f-' + k); if (el) el.value = SET[k]; });
   $('#pfImg').src = SET['프로필 사진 ID'] ? thumb(SET['프로필 사진 ID'], 200) : HOME + 'assets/emblem.png';
   drawBanners();
+  $('#donOn').checked = SET['후원 안내 표시'] === '표시';
+};
+$('#donOn').onchange = async e => {
+  const v = e.target.checked ? '표시' : '숨김';
+  busy(true);
+  try { await call('adminSaveSettings', {'후원 안내 표시': v}); SET['후원 안내 표시'] = v; toast(v === '표시' ? '후원 안내를 사역 홈에 보입니다' : '후원 안내를 사역 홈에서 숨겼습니다'); pv(PICK_THEME); }
+  catch (er) { e.target.checked = !e.target.checked; fail(er); } busy(false);
 };
 const BANNERS = [['', '반둥 차밭(기본)'], ['volcano', '차밭 해돋이·화산'], ['city', '도시 야경'], ['indonesia', '계단식 논·화산'],
   ['world', '옛 지도와 성경(세계 선교)'], ['route', '비행기 창밖 섬(비전트립)'], ['path', '함께 걷는 길(제자)'], ['rock', '파도 속 바위(반석)'],
